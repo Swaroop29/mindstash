@@ -24,6 +24,9 @@ Documentation and skill configuration completed as planning work; application fe
 - [x] Repository created by owner
 - [x] Project plan and skill routing documented
 - [x] Dedicated HLD/LLD and planning docs prepared
+- [x] Public Deepstash feature research (store descriptions)
+- [x] Interactive HTML prototype source committed
+- [ ] Prototype browser and real-device verification
 - [ ] REA readiness and authorized research
 - [ ] Original interactive UI prototype approved
 - [ ] Hardware benchmark
