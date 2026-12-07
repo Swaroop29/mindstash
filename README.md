@@ -2,7 +2,11 @@
 
 A personal, self-hosted AI-powered microlearning and knowledge platform. Public source repository; personal knowledge stays private.
 
-Maintainer: [Swaroop29](https://github.com/Swaroop29). **Documentation and research phase — 0/20 application features implemented.**
+Maintainer: [Swaroop29](https://github.com/Swaroop29). **First web build available.**
+
+## Run MindStash locally
+
+From the repository root, run `node app/serve.mjs` and open [MindStash](http://localhost:8766). On the same LAN use the laptop address and port 8766. Bookmarks, reading history, and topic choices are saved per browser and address. The included article and book ideas are original samples.
 
 ## Start here
 - [Complete documentation hub](docs/README.md)

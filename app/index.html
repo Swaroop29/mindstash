@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e11">
+  <title>MindStash — Browse ideas</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0e11;
+      --surface: #192024;
+      --surface-raised: #222b30;
+      --text: #f6f7f2;
+      --muted: #b4c0bb;
+      --border: #465358;
+      --accent: #ff7768;
+      --accent-text: #23100e;
+      --header: rgba(11, 14, 17, .92);
+      --focus: #ffe184;
+    }
+    body.light {
+      color-scheme: light;
+      --bg: #f4f5f0;
+      --surface: #ffffff;
+      --surface-raised: #e8eeea;
+      --text: #172126;
+      --muted: #52636a;
+      --border: #aebdb8;
+      --accent: #a7352a;
+      --accent-text: #ffffff;
+      --header: rgba(244, 245, 240, .94);
+      --focus: #884300;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.5 "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, a:focus-visible, .rail-track:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+    .skip-link {
+      position: fixed;
+      z-index: 100;
+      top: -80px;
+      left: 12px;
+      padding: 10px 16px;
+      background: var(--text);
+      color: var(--bg);
+    }
+    .skip-link:focus { top: 12px; }
+    .site-header {
+      position: sticky;
+      z-index: 30;
+      top: 0;
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      min-height: 68px;
+      padding: 10px clamp(18px, 3vw, 52px);
+      background: var(--header);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(128, 145, 145, .16);
+    }
+    .brand {
+      border: 0;
+      padding: 0;
+      background: none;
+      color: var(--text);
+      font-size: 1.72rem;
+      font-weight: 900;
+      letter-spacing: -.075em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .brand span { color: var(--accent); }
+    .desktop-nav { display: flex; align-items: center; gap: 24px; }
+    .desktop-nav button {
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: .92rem;
+      font-weight: 650;
+    }
+    .desktop-nav button[aria-current="page"] { color: var(--text); }
+    .header-actions { display: flex; gap: 6px; margin-left: auto; }
+    .icon-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text);
+    }
+    .icon-button:hover, .icon-button:focus-visible { background: var(--surface-raised); }
+    .icon-button svg, .mobile-nav svg, .button svg, .rail-arrow svg {
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    main { min-height: calc(100dvh - 68px); padding-bottom: 120px; }
+    .hero {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      min-height: clamp(470px, 50vw, 650px);
+      overflow: hidden;
+      background: #273438;
+      color: #ffffff;
+    }
+    .hero-art {
+      position: absolute;
+      inset: 0;
+      background: #273746 url("assets/featured-steps.png") center / cover no-repeat;
+      animation: hero-arrive 1.1s ease-out both;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(9, 13, 17, .94), rgba(9, 13, 17, .18) 80%),
+                  linear-gradient(0deg, rgba(9, 13, 17, .95), transparent 68%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      width: min(720px, 100%);
+      padding: 56px clamp(20px, 5vw, 80px) 60px;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 18px;
+      font-size: .84rem;
+      font-weight: 750;
+      letter-spacing: .03em;
+    }
+    .hero-kicker::before {
+      content: "";
+      width: 22px;
+      height: 3px;
+      background: var(--accent);
+    }
+    .hero h1, .page-heading h1 {
+      margin: 0;
+      font-weight: 850;
+      letter-spacing: -.065em;
+      line-height: 1.02;
+    }
+    .hero h1 { max-width: 680px; font-size: clamp(3rem, 6.5vw, 5.6rem); }
+    .hero p { max-width: 560px; margin: 20px 0 26px; color: #e5ebe7; font-size: clamp(1rem, 1.6vw, 1.16rem); }
+    .hero-actions, .reader-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 48px;
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 750;
+      text-align: center;
+    }
+    .button.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+    .hero .button.secondary { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .54); color: #ffffff; }
+    .button:hover, .poster:hover { filter: brightness(1.08); }
+    .hero-progress { display: flex; align-items: center; gap: 12px; margin-top: 26px; color: #d9e2de; font-size: .86rem; }
+    .mini-progress { width: 112px; height: 4px; background: rgba(255, 255, 255, .35); }
+    .mini-progress span { display: block; height: 100%; background: var(--accent); transition: width .3s ease; }
+    .content-shell { max-width: 1520px; margin: auto; padding: 0 clamp(18px, 3vw, 52px); }
+    .home-rows { position: relative; z-index: 2; margin-top: -10px; }
+    .rail-section { margin: 32px 0 42px; }
+    .rail-heading { display: flex; align-items: end; gap: 14px; margin-bottom: 14px; }
+    .rail-heading h2 { margin: 0; font-size: clamp(1.35rem, 2.4vw, 1.85rem); letter-spacing: -.04em; line-height: 1.1; }
+    .rail-heading p { margin: 4px 0 0; color: var(--muted); font-size: .88rem; }
+    .rail-controls { display: flex; gap: 6px; margin-left: auto; }
+    .rail-arrow {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .rail-track {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: thin;
+      padding: 2px 3px 13px;
+    }
+    .poster {
+      position: relative;
+      flex: 0 0 clamp(162px, 19vw, 230px);
+      display: block;
+      aspect-ratio: 2 / 3;
+      overflow: hidden;
+      padding: 0;
+      border: 1px solid rgba(200, 215, 212, .15);
+      border-radius: 8px;
+      background: #26343a;
+      color: #ffffff;
+      text-align: left;
+      scroll-snap-align: start;
+      transition: transform .22s ease, filter .22s ease, box-shadow .22s ease;
+    }
+    .poster:hover, .poster:focus-visible { transform: translateY(-4px) scale(1.025); box-shadow: 0 14px 26px rgba(0,0,0,.35); }
+    .poster:active { transform: scale(.98); }
+    .poster-art {
+      position: absolute;
+      inset: 0;
+      background: #26343a url("assets/idea-covers.png") var(--poster-x) var(--poster-y) / 600% 200% no-repeat;
+      transition: filter .22s ease, transform .35s ease;
+    }
+    .poster:hover .poster-art, .poster:focus-visible .poster-art { transform: scale(1.04); filter: saturate(1.18); }
+    [data-art="0"] { --poster-x: 5%; --poster-y: 0%; --wide-x: 0%; --wide-y: 16.67%; }
+    [data-art="1"] { --poster-x: 35%; --poster-y: 0%; --wide-x: 33.33%; --wide-y: 16.67%; }
+    [data-art="2"] { --poster-x: 65%; --poster-y: 0%; --wide-x: 66.67%; --wide-y: 16.67%; }
+    [data-art="3"] { --poster-x: 95%; --poster-y: 0%; --wide-x: 100%; --wide-y: 16.67%; }
+    [data-art="4"] { --poster-x: 5%; --poster-y: 100%; --wide-x: 0%; --wide-y: 83.33%; }
+    [data-art="5"] { --poster-x: 35%; --poster-y: 100%; --wide-x: 33.33%; --wide-y: 83.33%; }
+    [data-art="6"] { --poster-x: 65%; --poster-y: 100%; --wide-x: 66.67%; --wide-y: 83.33%; }
+    [data-art="7"] { --poster-x: 95%; --poster-y: 100%; --wide-x: 100%; --wide-y: 83.33%; }
+    .poster::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(4, 9, 12, .94) 0%, rgba(4, 9, 12, .48) 35%, transparent 72%);
+    }
+    .poster-copy { position: absolute; z-index: 1; right: 14px; bottom: 16px; left: 14px; }
+    .poster-topic { display: block; margin-bottom: 6px; color: #e9ece9; font-size: .72rem; font-weight: 700; }
+    .poster-title { display: block; font-size: clamp(1.17rem, 1.8vw, 1.45rem); font-weight: 850; letter-spacing: -.04em; line-height: 1.06; }
+    .poster-preview { display: block; max-height: 0; overflow: hidden; opacity: 0; font-size: .8rem; line-height: 1.3; transition: max-height .22s ease, opacity .22s ease, margin .22s ease; }
+    .poster:hover .poster-preview, .poster:focus-visible .poster-preview { max-height: 5.2em; margin-top: 8px; opacity: 1; }
+    .poster-time { display: block; margin-top: 10px; color: #e1e8e4; font-size: .72rem; }
+    .page { max-width: 1380px; margin: auto; padding: 42px clamp(18px, 3vw, 52px) 80px; }
+    .page-heading { margin-bottom: 26px; }
+    .page-heading h1 { font-size: clamp(2.4rem, 5.5vw, 4.5rem); }
+    .page-heading p { max-width: 580px; margin: 13px 0 0; color: var(--muted); }
+    .search-label { display: block; margin-bottom: 7px; font-weight: 700; }
+    .search-field {
+      width: min(680px, 100%);
+      min-height: 54px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .section-title { margin: 36px 0 12px; font-size: 1.45rem; letter-spacing: -.04em; }
+    .topic-list { display: flex; flex-wrap: wrap; gap: 9px; }
+    .topic-button {
+      min-height: 44px;
+      padding: 8px 15px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .topic-button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-text); font-weight: 750; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+    .grid .poster { width: 100%; }
+    .empty {
+      max-width: 560px;
+      margin: 34px 0;
+      padding: 32px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+    }
+    .empty h2 { margin: 0 0 8px; font-size: 1.7rem; letter-spacing: -.04em; }
+    .empty p { color: var(--muted); }
+    .quiz-panel { max-width: 760px; padding: 26px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+    .quiz-panel fieldset { padding: 0; border: 0; }
+    .quiz-panel legend { margin-bottom: 15px; font-size: 1.35rem; font-weight: 750; }
+    .quiz-option { display: flex; align-items: center; gap: 11px; min-height: 52px; padding: 9px 12px; border-top: 1px solid var(--border); }
+    .quiz-option input { width: 19px; height: 19px; accent-color: var(--accent); }
+    .quiz-feedback { min-height: 1.5em; color: var(--text); font-weight: 700; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 700px; }
+    .stat { padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 7px; }
+    .stat strong { display: block; font-size: clamp(2.5rem, 5vw, 4rem); letter-spacing: -.06em; line-height: 1; }
+    .stat span { display: block; margin-top: 12px; color: var(--muted); }
+    .prototype-note { max-width: 700px; margin-top: 24px; color: var(--muted); }
+    .mobile-nav { display: none; }
+    .status {
+      position: fixed;
+      z-index: 60;
+      right: 18px;
+      bottom: 18px;
+      max-width: 300px;
+      padding: 12px 16px;
+      border-radius: 6px;
+      background: var(--surface-raised);
+      color: var(--text);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+    }
+    .status:empty { display: none; }
+    .reader {
+      width: min(640px, calc(100vw - 28px));
+      max-width: none;
+      max-height: min(86dvh, 760px);
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      overflow: auto;
+    }
+    .reader[open] { animation: reader-arrive .25s ease-out both; }
+    .reader::backdrop { background: rgba(3, 7, 10, .82); }
+    .reader-visual { position: relative; height: clamp(150px, 21vw, 195px); overflow: hidden; }
+    .reader-visual .poster-art { background-size: 400% 400%; background-position: var(--wide-x) var(--wide-y); }
+    .reader-visual::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--bg), transparent 66%); }
+    .reader-close {
+      position: sticky;
+      z-index: 2;
+      top: 14px;
+      float: right;
+      margin: 14px 14px -58px 0;
+      width: 44px;
+      height: 44px;
+      border: 1px solid rgba(255, 255, 255, .55);
+      border-radius: 50%;
+      background: rgba(8, 12, 15, .72);
+      color: #ffffff;
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+    .reader-body { padding: 0 clamp(22px, 5vw, 44px) 40px; }
+    .reader-topic { color: var(--accent); font-size: .88rem; font-weight: 800; }
+    .reader h2 { margin: 9px 0 16px; font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.04; letter-spacing: -.06em; }
+    .reader-copy { max-width: 62ch; font-size: 1.12rem; line-height: 1.65; }
+    .reader-take { margin: 25px 0; padding-left: 16px; border-left: 3px solid var(--accent); }
+    .reader-take strong { display: block; }
+    .reader-take p { margin: 8px 0 0; }
+    .reader-meta { color: var(--muted); font-size: .84rem; }
+    .reader-actions { margin-top: 26px; }
+    @media (max-width: 760px) {
+      .site-header { min-height: 60px; padding: 8px 18px; gap: 12px; }
+      .brand { font-size: 1.5rem; }
+      .desktop-nav { display: none; }
+      body { display: flex; flex-direction: column; height: 100svh; overflow: hidden; }
+      .site-header { flex: 0 0 auto; }
+      .mobile-nav {
+        position: relative;
+        z-index: 40;
+        flex: 0 0 auto;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 2px;
+        padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border);
+        background: var(--header);
+        backdrop-filter: blur(18px);
+      }
+      .mobile-nav button {
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        gap: 4px;
+        min-height: 58px;
+        padding: 4px 0;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: clamp(11px, .69rem, 14px);
+        font-weight: 650;
+      }
+      .mobile-nav button[aria-current="page"] { color: var(--text); }
+      .mobile-nav button[aria-current="page"] svg { stroke: var(--accent); }
+      main { flex: 1 1 auto; min-height: 0; padding-bottom: 16px; overflow-y: auto; overscroll-behavior-y: contain; }
+      .hero { min-height: 530px; }
+      .hero::after {
+        background: linear-gradient(0deg, rgba(9, 13, 17, .97) 0%, rgba(9, 13, 17, .66) 37%, transparent 85%);
+      }
+      .hero-content { padding: 40px 20px 34px; }
+      .hero h1 { font-size: clamp(2.85rem, 12vw, 4rem); }
+      .hero p { margin: 14px 0 20px; }
+      .hero-progress { margin-top: 18px; }
+      .home-rows { margin-top: 0; }
+      .rail-section { margin: 25px 0 32px; }
+      .poster { flex-basis: clamp(150px, 43vw, 198px); }
+      .rail-controls { display: none; }
+      .page { padding-top: 30px; }
+      .status { right: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); left: 12px; max-width: none; }
+      .reader { width: calc(100vw - 24px); max-height: min(84svh, 720px); margin: auto; border-radius: 12px; }
+      .reader-visual { height: 145px; }
+      .reader-body { padding-bottom: 28px; }
+    }
+    @media (max-width: 360px) {
+      .hero { min-height: 550px; }
+      .hero h1 { font-size: 2.65rem; }
+      .hero-actions .button { padding: 9px 12px; }
+      .stat-grid { gap: 8px; }
+      .stat { padding: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+    }
+    @keyframes hero-arrive { from { transform: scale(1.04); opacity: .6; } to { transform: scale(1); opacity: 1; } }
+    @keyframes reader-arrive { from { transform: translateY(18px) scale(.985); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+    @media (prefers-contrast: more) {
+      .poster, .button, .topic-button, .rail-arrow { border-width: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <button class="brand" id="brand" type="button" aria-label="MindStash home">mindstash<span>.</span></button>
+    <nav class="desktop-nav" id="desktop-nav" aria-label="Primary navigation"></nav>
+    <div class="header-actions">
+      <button class="icon-button" id="search-shortcut" type="button" aria-label="Search ideas"></button>
+      <button class="icon-button" id="theme" type="button" aria-label="Switch appearance"></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"><div id="screen"></div></main>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation"></nav>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <dialog class="reader" id="reader" aria-labelledby="reader-title"></dialog>
+  <script>
+    "use strict";
+    const cards = [
+      {key:"design-for-failure",source:"Sample book · MindStash Handbook",topic:"Technology",title:"Design for failure",body:"Reliable systems anticipate the failure of individual components instead of assuming that everything will work.",take:"Ask what happens when one dependency becomes unavailable.",art:0},
+      {key:"recall",source:"Sample article · MindStash Field Notes",topic:"Learning",title:"Recall before you reread",body:"Actively retrieving an idea from memory can strengthen your ability to remember it later.",take:"Close your notes and explain one concept in your own words.",art:1},
+      {key:"first-step",source:"Sample book · MindStash Handbook",topic:"Psychology",title:"Make the first step smaller",body:"Reducing the effort needed to begin can make a new routine easier to repeat.",take:"Choose an action that takes less than two minutes.",art:2},
+      {key:"feedback",source:"Sample article · MindStash Field Notes",topic:"Science",title:"Think in feedback loops",body:"The output of a system can shape its future inputs, creating cycles that amplify or regulate change.",take:"Identify one feedback loop in your daily life.",art:3},
+      {key:"surprise",source:"Sample book · MindStash Handbook",topic:"Creativity",title:"Leave room for surprise",body:"Curiosity grows when you make space to notice a detail you did not expect.",take:"Write down one question that caught your attention today.",art:4},
+      {key:"defaults",source:"Sample article · MindStash Field Notes",topic:"Psychology",title:"Change the default",body:"The easiest action often wins. A small change to your environment can support a better habit.",take:"Put the helpful option where you will see it first.",art:5},
+      {key:"questions",source:"Sample book · MindStash Handbook",topic:"Learning",title:"Ask the second question",body:"A first answer can be useful, but the next question often reveals the deeper pattern.",take:"After an answer, ask what would change your mind.",art:6},
+      {key:"margin",source:"Sample article · MindStash Field Notes",topic:"Technology",title:"Build a margin of safety",body:"Plans become sturdier when they leave capacity for delays, errors, and unexpected demand.",take:"Add one small buffer to a plan you rely on.",art:7}
+    ];
+    const tabNames = ["Today","Explore","Library","Review","You"];
+    const topicNames = ["Technology","Learning","Psychology","Science","Creativity"];
+    function readList(name, fallback) {
+      try {
+        const raw = localStorage.getItem("mindstash.v1." + name);
+        const list = raw === null ? fallback : JSON.parse(raw);
+        return Array.isArray(list) ? list : fallback;
+      } catch { return fallback; }
+    }
+    function writeList(name, values) {
+      try { localStorage.setItem("mindstash.v1." + name, JSON.stringify(values)); }
+      catch { announce("Browser storage unavailable. Changes last for this visit."); }
+    }
+    function restoreCards(name) {
+      const keys = new Set(readList(name, []));
+      return new Set(cards.map((card, index) => keys.has(card.key) ? index : -1).filter(index => index >= 0));
+    }
+    function storeCards(name, indices) {
+      writeList(name, Array.from(indices, index => cards[index].key));
+    }
+    const saved = restoreCards("saved");
+    const seen = restoreCards("seen");
+    const interests = new Set(readList("topics", topicNames).filter(topic => topicNames.includes(topic)));
+    let tab = "Today", theme = "dark", query = "", answer = "", readerId = null, returnFocus = null, returnIdea = null;
+    const main = document.getElementById("main");
+    const screen = document.getElementById("screen");
+    const reader = document.getElementById("reader");
+    const status = document.getElementById("status");
+
+    function icon(name) {
+      const paths = {
+        search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/>',
+        sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
+        moon:'<path d="M20 15.7A8.5 8.5 0 0 1 8.3 4 8.5 8.5 0 1 0 20 15.7Z"/>',
+        play:'<path d="m8 5 11 7-11 7V5Z"/>',
+        plus:'<path d="M12 5v14M5 12h14"/>',
+        check:'<path d="m4 12 5 5L20 6"/>',
+        left:'<path d="m14 5-7 7 7 7"/>',
+        right:'<path d="m10 5 7 7-7 7"/>',
+        home:'<path d="m3 10 9-7 9 7v11H3V10Z"/><path d="M9 21v-7h6v7"/>',
+        compass:'<circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5 5.5-2.1Z"/>',
+        bookmark:'<path d="M6 3h12v18l-6-4-6 4V3Z"/>',
+        review:'<path d="M12 3v18M12 5c-4-3-8 0-8 4 0 2 1 3 2 4-2 3 0 7 6 8M12 5c4-3 8 0 8 4 0 2-1 3-2 4 2 3 0 7-6 8"/>',
+        user:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2c0-4 4-6 8-6s8 2 8 6v2"/>'
+      };
+      return '<svg viewBox="0 0 24 24" aria-hidden="true">'+paths[name]+'</svg>';
+    }
+    function artwork(card) {
+      return '<span class="poster-art" data-art="'+card.art+'" aria-hidden="true"></span>';
+    }
+    function heroArtwork() {
+      return '<div class="hero-art" aria-hidden="true"></div>';
+    }
+    function poster(card) {
+      const id = cards.indexOf(card);
+      return '<button class="poster" type="button" data-open="'+id+'" aria-label="Read '+card.title+', '+card.topic+'">'+artwork(card)+'<span class="poster-copy"><span class="poster-topic">'+card.topic+'</span><span class="poster-title">'+card.title+'</span><span class="poster-preview">'+card.body+'</span><span class="poster-time">1 min read</span></span></button>';
+    }
+    function activeCards() { return cards.filter(function(card){ return interests.has(card.topic); }); }
+    function progress() {
+      const active = activeCards();
+      const complete = active.filter(function(card){ return seen.has(cards.indexOf(card)); }).length;
+      return {complete:complete,total:active.length,percent:active.length?Math.round(complete/active.length*100):0};
+    }
+    function rail(id, title, description, list) {
+      if (!list.length) return "";
+      return '<section class="rail-section" aria-labelledby="'+id+'-title"><div class="rail-heading"><div><h2 id="'+id+'-title">'+title+'</h2><p>'+description+'</p></div><div class="rail-controls"><button class="rail-arrow" type="button" data-scroll="'+id+'" data-direction="-1" aria-label="Scroll '+title+' left">'+icon("left")+'</button><button class="rail-arrow" type="button" data-scroll="'+id+'" data-direction="1" aria-label="Scroll '+title+' right">'+icon("right")+'</button></div></div><div class="rail-track" id="'+id+'" tabindex="0" aria-label="'+title+' ideas">'+list.map(poster).join("")+'</div></section>';
+    }
+    function renderHome() {
+      const p = progress(), active = activeCards(), featured = cards[2];
+      const hero = '<section class="hero" aria-labelledby="featured-title">'+heroArtwork()+'<div class="hero-content"><span class="hero-kicker">Featured idea · Psychology</span><h1 id="featured-title">Make the first step smaller.</h1><p>Big change often begins with one action you can actually start today.</p><div class="hero-actions"><button class="button primary" type="button" data-open="2">'+icon("play")+' Read idea</button><button class="button secondary" type="button" data-save="2" aria-pressed="'+saved.has(2)+'">'+icon(saved.has(2)?"check":"plus")+(saved.has(2)?" Saved":" Save for later")+'</button></div><div class="hero-progress"><span class="mini-progress"><span style="width:'+p.percent+'%"></span></span><span>'+p.complete+' of '+p.total+' ideas explored</span></div></div></section>';
+      if (!active.length) return hero+'<div class="content-shell"><div class="empty"><h2>Choose what sparks your curiosity.</h2><p>Select at least one interest to fill your browse rows.</p><button class="button primary" type="button" data-tab="Explore">Choose interests</button></div></div>';
+      const learning = active.filter(function(card){ return card.topic==="Learning"||card.topic==="Psychology"; });
+      const perspectives = active.filter(function(card){ return card.topic==="Technology"||card.topic==="Science"||card.topic==="Creativity"; });
+      let rows = rail("for-you","Start exploring","Sample articles and book ideas.",active);
+      rows += rail("mind-and-memory","Mind & memory","A few ways to learn and grow.",learning);
+      rows += rail("different-angles","Different angles","Systems, science, and creative thinking.",perspectives);
+      if (saved.size) rows += rail("saved-row","Your saved ideas","Pick up where you left off.",cards.filter(function(card){ return saved.has(cards.indexOf(card)); }));
+      return hero+'<div class="content-shell home-rows">'+rows+'</div>';
+    }
+    function renderExplore() {
+      return '<div class="page"><div class="page-heading"><h1>Explore ideas.</h1><p>Follow an interest, search by name, or pick a cover that catches your eye.</p></div><label class="search-label" for="search">Search ideas</label><input class="search-field" id="search" type="search" placeholder="Try learning, habits, systems..." value=""><h2 class="section-title">Your interests</h2><div class="topic-list">'+topicNames.map(function(topic){ return '<button class="topic-button" type="button" data-topic="'+topic+'" aria-pressed="'+interests.has(topic)+'">'+topic+'</button>'; }).join("")+'</div><h2 class="section-title" id="results-title">Browse the collection</h2><div class="grid" id="results" aria-labelledby="results-title"></div></div>';
+    }
+    function renderResults() {
+      const matches = cards.filter(function(card){ return (card.title+" "+card.topic+" "+card.body).toLowerCase().includes(query.toLowerCase()); });
+      const results = document.getElementById("results");
+      if (results) results.innerHTML = matches.length?matches.map(poster).join(""):'<p>No matching ideas. Try another word.</p>';
+    }
+    function renderLibrary() {
+      const list = cards.filter(function(card){ return saved.has(cards.indexOf(card)); });
+      return '<div class="page"><div class="page-heading"><h1>My library.</h1><p>Ideas you saved for another look.</p></div>'+(list.length?'<div class="grid">'+list.map(poster).join("")+'</div>':'<div class="empty"><h2>Your list starts here.</h2><p>Save an idea from Today or its reading view and it will appear here.</p><button class="button primary" type="button" data-tab="Today">Browse ideas</button></div>')+'</div>';
+    }
+    function renderReview() {
+      return '<div class="page"><div class="page-heading"><h1>Make it stick.</h1><p>One quick recall exercise from the sample collection.</p></div><div class="quiz-panel"><fieldset><legend>Which technique involves retrieving knowledge from memory?</legend><label class="quiz-option"><input type="radio" name="quiz" value="reread">Repeated rereading</label><label class="quiz-option"><input type="radio" name="quiz" value="recall">Active recall</label><label class="quiz-option"><input type="radio" name="quiz" value="highlight">Highlighting text</label></fieldset><p class="quiz-feedback" id="quiz-feedback" role="status"></p></div></div>';
+    }
+    function renderYou() {
+      return '<div class="page"><div class="page-heading"><h1>Your journey.</h1><p>Your reading activity on this browser.</p></div><div class="stat-grid"><div class="stat"><strong>'+seen.size+'</strong><span>Ideas explored</span></div><div class="stat"><strong>'+saved.size+'</strong><span>Ideas saved</span></div></div><p class="prototype-note">Your saved ideas and interests are stored in this browser.</p></div>';
+    }
+    function renderNavigation() {
+      const icons = ["home","compass","bookmark","review","user"];
+      ["desktop-nav","mobile-nav"].forEach(function(id){
+        document.getElementById(id).innerHTML = tabNames.map(function(name,i){
+          return '<button type="button" data-tab="'+name+'"'+(name===tab?' aria-current="page"':'')+'>'+((id==="mobile-nav")?icon(icons[i]):"")+name+'</button>';
+        }).join("");
+      });
+    }
+    function renderScreen() {
+      renderNavigation();
+      screen.innerHTML = tab==="Today"?renderHome():tab==="Explore"?renderExplore():tab==="Library"?renderLibrary():tab==="Review"?renderReview():renderYou();
+      if (tab==="Explore") {
+        document.getElementById("search").value = query;
+        renderResults();
+      }
+      if (tab==="Review" && answer) {
+        const selected = screen.querySelector('input[value="'+answer+'"]');
+        if (selected) selected.checked = true;
+        showQuizFeedback();
+      }
+    }
+    function announce(message) {
+      status.textContent = message;
+      window.clearTimeout(announce.timer);
+      announce.timer = window.setTimeout(function(){ status.textContent = ""; },3500);
+    }
+    function setTab(name) {
+      if (reader.open) reader.close();
+      tab = name;
+      renderScreen();
+      main.scrollTop = 0;
+      main.focus();
+    }
+    function toggleSave(id) {
+      if (saved.has(id)) { saved.delete(id); announce("Idea removed from your library"); }
+      else { saved.add(id); announce("Idea saved to your library"); }
+      storeCards("saved", saved);
+      if (reader.open) { renderReader(); reader.querySelector("[data-save]").focus(); }
+      else renderScreen();
+    }
+    function readerSequence() {
+      const selected = activeCards();
+      if (!selected.length) return cards;
+      const current = cards[readerId];
+      return current && !selected.includes(current)?[current].concat(selected):selected;
+    }
+    function moveReader(delta) {
+      const sequence = readerSequence(), current = sequence.findIndex(function(card){ return cards.indexOf(card)===readerId; });
+      const next = sequence[(current+delta+sequence.length)%sequence.length];
+      openReader(cards.indexOf(next),false);
+    }
+    function renderReader() {
+      const card = cards[readerId], sequence = readerSequence(), position = sequence.findIndex(function(item){ return cards.indexOf(item)===readerId; });
+      reader.innerHTML = '<button class="reader-close" type="button" data-close aria-label="Close reading view">×</button><div class="reader-visual">'+artwork(card)+'</div><div class="reader-body"><span class="reader-topic">'+card.topic+' · 1 min read</span><h2 id="reader-title">'+card.title+'</h2><p class="reader-copy">'+card.body+'</p><div class="reader-take"><strong>Put it into practice</strong><p>'+card.take+'</p></div><p class="reader-meta">'+card.source+' · '+(position+1)+' of '+sequence.length+'</p><div class="reader-actions"><button class="button" type="button" data-save="'+readerId+'" aria-pressed="'+saved.has(readerId)+'">'+icon(saved.has(readerId)?"check":"plus")+(saved.has(readerId)?" Saved":" Save idea")+'</button><button class="button" type="button" data-reader-step="-1">'+icon("left")+' Previous</button><button class="button primary" type="button" data-reader-step="1">Next idea '+icon("right")+'</button></div></div>';
+    }
+    function openReader(id,rememberFocus) {
+      if (rememberFocus) { returnFocus = document.activeElement; returnIdea = id; }
+      readerId = id;
+      seen.add(id);
+      storeCards("seen", seen);
+      renderReader();
+      if (!reader.open) reader.showModal();
+      reader.scrollTop = 0;
+      reader.querySelector(".reader-close").focus();
+    }
+    function showQuizFeedback() {
+      const feedback = document.getElementById("quiz-feedback");
+      if (feedback) feedback.textContent = answer?(answer==="recall"?"Correct. Active recall means retrieving an idea without looking at the answer.":"Try again. Think about bringing an idea back from memory."):"";
+    }
+    document.addEventListener("click",function(event){
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.dataset.tab) { setTab(button.dataset.tab); return; }
+      if (button.dataset.open!==undefined) { openReader(Number(button.dataset.open),true); return; }
+      if (button.dataset.save!==undefined) { toggleSave(Number(button.dataset.save)); return; }
+      if (button.dataset.close!==undefined) { reader.close(); return; }
+      if (button.dataset.readerStep) { moveReader(Number(button.dataset.readerStep)); return; }
+      if (button.dataset.topic) {
+        const topic = button.dataset.topic;
+        if (interests.has(topic)) interests.delete(topic); else interests.add(topic);
+        writeList("topics", [...interests]);
+        renderScreen();
+        screen.querySelectorAll("[data-topic]").forEach(function(item){ if (item.dataset.topic===topic) item.focus(); });
+        announce("Interests updated");
+        return;
+      }
+      if (button.dataset.scroll) {
+        const track = document.getElementById(button.dataset.scroll);
+        track.scrollBy({left:Number(button.dataset.direction)*track.clientWidth*.8,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+      }
+    });
+    document.getElementById("brand").addEventListener("click",function(){ setTab("Today"); });
+    document.getElementById("search-shortcut").addEventListener("click",function(){ setTab("Explore"); document.getElementById("search").focus(); });
+    document.getElementById("theme").addEventListener("click",function(){
+      theme = theme==="dark"?"light":"dark";
+      document.body.classList.toggle("light",theme==="light");
+      updateThemeButton();
+      renderScreen();
+      if (reader.open) renderReader();
+      this.focus();
+      announce("Appearance changed");
+    });
+    function updateThemeButton() {
+      const toggle = document.getElementById("theme");
+      toggle.innerHTML = icon(theme==="dark"?"sun":"moon");
+      toggle.title = theme==="dark"?"Switch to light mode":"Switch to dark mode";
+      toggle.setAttribute("aria-label",toggle.title);
+    }
+    screen.addEventListener("input",function(event){
+      if (event.target.id==="search") { query = event.target.value; renderResults(); }
+    });
+    screen.addEventListener("change",function(event){
+      if (event.target.name==="quiz") { answer = event.target.value; showQuizFeedback(); }
+    });
+    reader.addEventListener("close",function(){
+      renderScreen();
+      const restored = returnFocus && returnFocus.isConnected ? returnFocus : screen.querySelector('[data-open="'+returnIdea+'"]');
+      if (restored) restored.focus(); else main.focus();
+      returnFocus = null;
+      returnIdea = null;
+    });
+    reader.addEventListener("keydown",function(event){
+      if (event.key==="ArrowRight") { event.preventDefault(); moveReader(1); }
+      if (event.key==="ArrowLeft") { event.preventDefault(); moveReader(-1); }
+    });
+    let pointerStart = null;
+    reader.addEventListener("pointerdown",function(event){
+      if (event.target.closest("button")) return;
+      pointerStart = {x:event.clientX,y:event.clientY};
+    });
+    reader.addEventListener("pointerup",function(event){
+      if (!pointerStart) return;
+      const dx = event.clientX-pointerStart.x, dy = event.clientY-pointerStart.y;
+      if (Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.5) moveReader(dx<0?1:-1);
+      pointerStart = null;
+    });
+    reader.addEventListener("pointercancel",function(){ pointerStart = null; });
+    updateThemeButton();
+    document.getElementById("search-shortcut").innerHTML = icon("search");
+    renderScreen();
+  </script>
+</body>
+</html>

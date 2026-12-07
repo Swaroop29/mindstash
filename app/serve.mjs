@@ -1,0 +1,17 @@
+import http from "node:http";
+import { readFile } from "node:fs/promises";
+
+const routes = new Map([
+  ["/", ["./index.html", "text/html; charset=utf-8"]],
+  ["/assets/featured-steps.png", ["../docs/prototypes/assets/featured-steps.png", "image/png"]],
+  ["/assets/idea-covers.png", ["../docs/prototypes/assets/idea-covers.png", "image/png"]]
+]);
+const port = Number(process.env.PORT || 8766);
+http.createServer(async (req, res) => {
+  const route = routes.get(req.url.split("?")[0]);
+  if (!route || req.method !== "GET") { res.writeHead(404).end(); return; }
+  try {
+    const bytes = await readFile(new URL(route[0], import.meta.url));
+    res.writeHead(200, {"Content-Type": route[1], "Cache-Control": "no-cache"}).end(bytes);
+  } catch { res.writeHead(500).end("Unable to load resource"); }
+}).listen(port, "0.0.0.0", () => console.log("MindStash listening on port", port));

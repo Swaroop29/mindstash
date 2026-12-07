@@ -40,3 +40,7 @@ Documentation and skill configuration completed as planning work; application fe
 - [ ] Release tests
 Scheduler activation is not approved; see operations proposal. GitHub Markdown checkboxes are durable progress records when edited/committed, not automatically updated from chat.
 Phase 0 evidence and limits are in the [execution record](../research/deepstash/phase-0-execution-2026-12-07.md). The remaining checks are listed above. **0/20** application features implemented.
+
+## First web build
+
+The app entry point is app/index.html. A persistent Edge profile test saved an idea, changed a topic, closed the browser, reopened the app, and verified the Library, sample source, topic choice and keyword search. Full roadmap feature acceptance remains tracked above.
