@@ -1,0 +1,2 @@
+# MindStash
+Read AGENTS.md first, then docs/PROJECT-PLAN.md, DESIGN.md and research/SKILLS.md. Follow the same scope and approval gates. Read .agents/skills/karpathy-guidelines/SKILL.md for coding discipline. Do not assume other skills are installed.
