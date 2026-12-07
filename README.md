@@ -24,9 +24,9 @@ Maintainer: [Swaroop29](https://github.com/Swaroop29). **Documentation and resea
 | [Startup and costs](docs/startup-and-costs.md) | Hardware, prerequisites, subscription target |
 
 ## Research and design
-- [Deepstash and REA research plan](research/deepstash/README.md) — not yet executed.
+- [Deepstash and REA research plan](research/deepstash/README.md) — public browsing and local tool readiness executed; app-artifact investigation pending.
 - [Public Deepstash findings](research/deepstash/public-findings.md)
-- [Interactive UI prototype](docs/prototypes/mindstash-ui.html) — download and open locally; browser testing pending.
+- [Interactive UI prototype](docs/prototypes/mindstash-ui.html) — download and open locally; Edge browser smoke tested, physical-device verification pending.
 - [UI/UX specification](docs/ui-ux.md)
 - [Design direction](DESIGN.md)
 - [Project inception and decisions](conversations/001-project-inception.md)

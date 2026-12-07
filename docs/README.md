@@ -1,5 +1,5 @@
 # Documentation hub
-All documents are proposals unless explicitly marked verified. No application code or REA target analysis yet.
+All designs are proposals unless explicitly marked verified. No application code or Deepstash artifact analysis yet; local REA readiness and prototype browser checks are verified.
 | Document | Purpose |
 |---|---|
 | [Product requirements](requirements.md) | 20 features and acceptance criteria |
@@ -19,4 +19,5 @@ All documents are proposals unless explicitly marked verified. No application co
 
 ## Phase 0 evidence
 - [Public product findings](../research/deepstash/public-findings.md)
-- [Interactive UI prototype](prototypes/mindstash-ui.html) — source committed; browser verification and owner approval pending.
+- [Phase 0 execution evidence](../research/deepstash/phase-0-execution-2026-12-07.md)
+- [Interactive UI prototype](prototypes/mindstash-ui.html) — browser smoke tested; physical-device verification and owner approval pending.

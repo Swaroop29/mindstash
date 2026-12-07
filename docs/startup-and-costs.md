@@ -1,6 +1,6 @@
 # Getting started, hardware and running cost
-Existing Windows laptop with 8 GB RAM is sufficient for initial planning, Git, Node, Python, UI development and modest source analysis; local model and native analysis memory needs must be measured. Use physical Android phone instead of emulator initially. iOS builds may need macOS or cloud build.
-Prerequisites: Git, Node.js, Python, editor/coding agent, Expo Go, legitimate authorized Deepstash app access for research, REA/JADX as appropriate, Ollama only when AI phase begins. Install pinned versions after review. No installation or benchmark yet.
+The inspected Windows 11 laptop has 16 GB physical RAM. Git, Node.js, npm, Python, JDK and Codex are present; REA 7.0.0 and its pinned JADX bridge are configured and passed prerequisite checks. Local model and APK analysis memory needs remain unbenchmarked. Use a physical Android phone instead of an emulator initially. iOS builds may need macOS or cloud build.
+Prerequisites still to verify for later phases: Expo Go, legitimate authorized Deepstash app access if client research proceeds, and Ollama only when the AI phase begins. Install any additional dependencies at pinned versions after review. See [Phase 0 execution evidence](../research/deepstash/phase-0-execution-2026-12-07.md).
 | Item | Estimated mandatory subscription |
 |---|---:|
 | REA/JADX/Ghidra | ₹0 |

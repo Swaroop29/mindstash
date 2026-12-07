@@ -1,5 +1,6 @@
 # Low-level design
 Proposed interfaces, not implemented.
+Public website observation supports a reader flow from a topic directory to topic ideas and related topics, and from a collection overview to constituent books and sample ideas. For MindStash, preserve an explicit source reference on every card and separate curated collections from topics; exact UI behavior and persistence contracts still require original design approval and later tests. These are design implications, not recovered Deepstash internals. See [Phase 0 evidence](../research/deepstash/phase-0-execution-2026-12-07.md).
 ## Module responsibilities
 | Module | Responsibilities |
 |---|---|

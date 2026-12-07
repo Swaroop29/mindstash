@@ -26,10 +26,13 @@ Documentation and skill configuration completed as planning work; application fe
 - [x] Dedicated HLD/LLD and planning docs prepared
 - [x] Public Deepstash feature research (store descriptions)
 - [x] Interactive HTML prototype source committed
-- [ ] Prototype browser and real-device verification
-- [ ] REA readiness and authorized research
+- [x] Prototype browser smoke verification (Edge: 320 px, 390 px, desktop; interactions and reduced motion)
+- [ ] Prototype physical-device, accessibility and enlarged-text verification
+- [x] REA Codex registration, JADX prerequisite diagnostic and benign example
+- [ ] Authorized Deepstash app-artifact investigation (no local APK or device found; owner may waive)
 - [ ] Original interactive UI prototype approved
 - [ ] Hardware benchmark
 - [ ] Application implementation
 - [ ] Release tests
 Scheduler activation is not approved; see operations proposal. GitHub Markdown checkboxes are durable progress records when edited/committed, not automatically updated from chat.
+Phase 0 evidence and limits: [2026-12-07 execution record](../research/deepstash/phase-0-execution-2026-12-07.md). The design/scope approval and hardware workload benchmark remain gates; **0/20** application features implemented.

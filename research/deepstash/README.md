@@ -1,5 +1,5 @@
 # Deepstash / REA research plan
-Status: NOT STARTED. No APK, network capture, binary analysis or verified internal architecture yet. Deepstash is the inspiration, not a backend dependency.
+Status: public-web investigation and local REA readiness verified on 2026-12-07. No Deepstash APK, network capture, binary analysis or verified internal architecture. Deepstash is the inspiration, not a backend dependency. See [Phase 0 execution evidence](phase-0-execution-2026-12-07.md).
 ## What we intend to study
 Publicly visible topic onboarding, feed, swipe cards, search, saved collections, streaks, offline behavior, audio and recommendation feedback. Earlier discussion estimated core UI/storage features straightforward, AI content and recommendation moderate, private server and full proprietary content library not recoverable through client analysis alone. These are engineering judgments, not findings.
 ## How REA works
@@ -14,7 +14,7 @@ flowchart TD
   Spec --> Own[Independent implementation and tests]
 ```
 ## Setup proposal
-Verify authorization and applicable terms before binary inspection. Install Node.js from trusted source; upstream setup command is `npx rea-agents setup` (review and pin package/version before executing). Select compatible coding agent, approve plan, restart, test readiness on a benign sample. Use JADX only when Android analysis is justified. Windows host and model performance untested.
+Verify authorization and applicable terms before binary inspection. REA 7.0.0 was reviewed, pinned locally and registered with Codex; its JavaScript workflow was exercised on the official benign notes example. The pinned JADX bridge passed its provider prerequisite check. A new Codex session is needed to load the MCP registration. Use JADX against Deepstash only when an authorized artifact is supplied. Model performance and app analysis remain untested.
 ## Research sequence
 1. Inventory public screens and user flows; document observed behavior and version.
 2. Obtain authorized target artifact if allowed; record version, hash and scope privately.

@@ -1,5 +1,5 @@
 # High-level design
-Status: proposed. A modular monolith reduces memory and operations overhead. SQLite is authoritative; optional vector index is derived/rebuildable. Initial development targets Windows 8 GB and a physical Android phone.
+Status: proposed. A modular monolith reduces memory and operations overhead. SQLite is authoritative; optional vector index is derived/rebuildable. The inspected Windows 11 host has 16 GB physical RAM and a 10-core Intel i5-13450HX; application workload capacity remains unbenchmarked. A physical Android phone remains a proposed test target.
 ## System context
 ```mermaid
 flowchart TD
@@ -40,3 +40,7 @@ flowchart LR
   Check -->|Rejected| Quarantine
 ```
 No Kubernetes, Redis, Kafka or separate microservices initially. Use deterministic baseline before introducing heavy AI systems. See LLD, database, operations and recommendation docs.
+
+## Phase 0 evidence boundary
+
+Public Deepstash pages expose topic, source and collection relationships, including a preview-to-app reading path. This supports keeping topic, source, collection and card concepts distinct in MindStash's proposed model; it does not reveal Deepstash's storage or server design. The candidate architecture above remains an independent MindStash proposal. Local REA/JADX readiness and browser prototype checks are recorded in [Phase 0 evidence](../research/deepstash/phase-0-execution-2026-12-07.md). No Deepstash application artifact was analyzed.
