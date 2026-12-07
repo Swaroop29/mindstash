@@ -1,0 +1,43 @@
+# Low-level design
+Proposed interfaces, not implemented.
+## Module responsibilities
+| Module | Responsibilities |
+|---|---|
+| source_service | Source policy, canonical URL, metadata and rights |
+| ingestion_service | Download, extraction, hashing, chunking, idempotent imports |
+| ai_provider | generate(schema,prompt,context), embed(texts); timeouts and bounded context |
+| card_service | Validate source evidence, persist drafts/published cards |
+| feed_service | Candidate selection, ranking, pagination and stable tie-break |
+| library_service | Bookmarks, collections, notes, exports |
+| activity_service | Deduplicate event IDs, timezone-aware aggregation |
+| review_service | Quiz attempts, FSRS ratings and due dates |
+| retrieval_service | Keyword/semantic search, citations and abstention |
+| sync_service | Apply client operation ID once, return versions/conflicts/tombstones |
+| job_service | Manual run, persisted state, retry and optional schedule adapter |
+## API
+GET /api/v1/feed?cursor=&limit=; /cards/{id}; /topics; /collections; /search?q=; /quizzes; /reviews/due; /statistics; /export; /jobs; /health (root).
+PUT /api/v1/preferences; POST /api/v1/bookmarks, /import/url, /import/pdf, /generate, /quizzes/attempt, /reviews, /chat, /sync; DELETE bookmark/collection endpoints to be finalized. API uses UUIDs, ISO timestamps, bounded pagination and typed errors. Return 202 and job ID for lengthy imports; 409 for version conflicts; 422 for invalid input; 503 for unavailable provider.
+## Example contracts
+Card: id, title, body, takeaway, topic_ids, source_id, evidence_chunk_ids, reading_seconds, status, model_version, created_at, version.
+Sync operation: op_id, device_id, entity_id, action, base_version, payload, client_timestamp. Server response includes accepted IDs, conflicts and next_cursor.
+## Sequence: import
+```mermaid
+sequenceDiagram
+  actor Reader
+  participant API
+  participant Worker
+  participant DB
+  participant LLM
+  Reader->>API: Import authorized URL/PDF
+  API->>DB: Validate metadata and create job
+  API-->>Reader: 202 job ID
+  Worker->>DB: Claim job once
+  Worker->>Worker: Extract, hash, deduplicate and chunk
+  Worker->>LLM: Structured generation with evidence
+  LLM-->>Worker: Draft cards
+  Worker->>Worker: Validate schema and evidence
+  Worker->>DB: Transactionally save valid cards and job status
+  Reader->>API: Poll job and refresh feed
+```
+## Safety and failure handling
+Treat source text as data, never as instructions. Guard SSRF (private IPs, DNS rebinding and redirects), cap file size/type and parsing resources; authenticate API; no secrets in logs. Jobs have state transitions queued/running/succeeded/failed/cancelled, leases, retry caps, idempotency keys. Do not publish invalid AI output. Store source evidence and timestamps. Test migration rollback/backup, sync conflict, duplicate requests, provider timeout, offline restart and access controls.
