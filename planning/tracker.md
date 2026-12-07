@@ -1,0 +1,32 @@
+# Development tracker
+Documentation and skill configuration completed as planning work; application feature progress **0/20**. Tick only after code, tests and relevant visual/real-device verification.
+- [ ] F01 Personalised knowledge feed
+- [ ] F02 Swipeable idea cards
+- [ ] F03 Topic selection
+- [ ] F04 Bookmarks and collections
+- [ ] F05 Search
+- [ ] F06 Dark mode
+- [ ] F07 Reading streaks and statistics
+- [ ] F08 Offline reading
+- [ ] F09 Automatic article discovery
+- [ ] F10 Article and book summarisation
+- [ ] F11 Personalised recommendations
+- [ ] F12 Daily knowledge generation
+- [ ] F13 Text-to-speech
+- [ ] F14 AI-generated quizzes
+- [ ] F15 Spaced repetition
+- [ ] F16 Chat with knowledge library
+- [ ] F17 Import PDFs and articles
+- [ ] F18 Daily learning notifications (opt-in)
+- [ ] F19 Automatic topic discovery
+- [ ] F20 Export knowledge and notes
+## Preparation
+- [x] Repository created by owner
+- [x] Project plan and skill routing documented
+- [x] Dedicated HLD/LLD and planning docs prepared
+- [ ] REA readiness and authorized research
+- [ ] Original interactive UI prototype approved
+- [ ] Hardware benchmark
+- [ ] Application implementation
+- [ ] Release tests
+Scheduler activation is not approved; see operations proposal. GitHub Markdown checkboxes are durable progress records when edited/committed, not automatically updated from chat.
