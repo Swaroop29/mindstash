@@ -29,7 +29,9 @@ Documentation and skill configuration completed as planning work; application fe
 - [x] Prototype browser smoke verification (Edge: 320 px, 390 px, desktop; interactions and reduced motion)
 - [ ] Prototype physical-device, accessibility and enlarged-text verification
 - [x] REA Codex registration, JADX prerequisite diagnostic and benign example
-- [ ] Authorized Deepstash app-artifact investigation (no local APK or device found; owner may waive)
+- [ ] Authorized Deepstash app-artifact investigation (published terms restrict analysis; chat permission issuer/scope not yet verified; no APK inspection)
+- [x] Official Android platform-tools/ADB installed and REA client probe passed
+- [ ] Phone connected through ADB for original prototype test (Windows MTP visible; ADB list empty at last check)
 - [ ] Original interactive UI prototype approved
 - [ ] Hardware benchmark
 - [ ] Application implementation

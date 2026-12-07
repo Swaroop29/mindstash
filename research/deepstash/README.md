@@ -14,7 +14,7 @@ flowchart TD
   Spec --> Own[Independent implementation and tests]
 ```
 ## Setup proposal
-Verify authorization and applicable terms before binary inspection. REA 7.0.0 was reviewed, pinned locally and registered with Codex; its JavaScript workflow was exercised on the official benign notes example. The pinned JADX bridge passed its provider prerequisite check. A new Codex session is needed to load the MCP registration. Use JADX against Deepstash only when an authorized artifact is supplied. Model performance and app analysis remain untested.
+Verify authorization and applicable terms before binary inspection. Deepstash's current terms restrict reverse engineering; a chat permission statement has not yet been verified as coming from the named rights holder, so APK inspection is paused. REA 7.0.0 was reviewed, pinned locally and registered with Codex; its JavaScript workflow was exercised on the official benign notes example. The pinned JADX bridge passed its provider prerequisite check. Official ADB 37.0.3 is also configured, but no ADB device was available at the last check. A new Codex session is needed to load the MCP registration. Model performance and app analysis remain untested.
 ## Research sequence
 1. Inventory public screens and user flows; document observed behavior and version.
 2. Obtain authorized target artifact if allowed; record version, hash and scope privately.
