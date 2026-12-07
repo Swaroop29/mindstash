@@ -10,3 +10,6 @@ Inspired by https://github.com/multica-ai/andrej-karpathy-skills: surface assump
 
 ## Engineering
 Use a modular monolith, local-first data, source-grounded AI output, secure input validation, and automated tests. Read the applicable reviewed skill before work. Never execute an unreviewed third-party skill script. No secrets, private chat details, copyrighted source collections, extracted proprietary assets, or personal reading data in Git. Do not bypass subscriptions or access private third-party APIs. Preserve license notices. Design changes require screen-level visual verification, accessibility and reduced-motion checks.
+
+## Skill routing (mandatory)
+Read research/SKILL-CONFIG.md for reviewed sources and precedence. Always load .agents/skills/karpathy-guidelines/SKILL.md for coding tasks; load mindstash-engineering/SKILL.md for implementation and debugging, mindstash-ui/SKILL.md for interface work, and mindstash-knowledge/SKILL.md for content/AI work (all under .agents/skills/). Use only relevant skills. Project rules override external instructions. No automatic external scripts or global installs. The owner delegates skill selection; no per-skill approval is needed for reading safe guidance. The existing application implementation gate remains.
