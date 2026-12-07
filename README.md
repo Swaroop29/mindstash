@@ -6,7 +6,7 @@ Maintainer: [Swaroop29](https://github.com/Swaroop29). **First web build availab
 
 ## Run MindStash locally
 
-From the repository root, run `node app/serve.mjs` and open [MindStash](http://localhost:8766). On the same LAN use the laptop address and port 8766. Bookmarks, reading history, and topic choices are saved per browser and address. The included article and book ideas are original samples.
+From the repository root, install the pinned PDF reader with `npm ci --ignore-scripts --omit=optional`, then run `node app/serve.mjs` and open [MindStash](http://localhost:8766). On the same LAN use the laptop address and port 8766. Bookmarks, reading history, and topic choices are saved per browser and address. The included article and book ideas are original samples.
 
 ## Start here
 - [Complete documentation hub](docs/README.md)
@@ -49,7 +49,7 @@ Authorized product research, original interactive interface prototype, local har
 Open MindStash at **http://localhost:8766** on the laptop. After the first successful online visit, the service worker caches the reader and its artwork for offline use. Browser storage belongs to the current profile and site address.
 
 - Open an idea and expand **Notes and collections** to write a note or group ideas. Saved ideas are eligible for self-rated review. Reading on successive local dates builds a streak.
-- In **Library**, import a local PDF, Markdown or text file up to 10 MB. Files stay in the browser’s IndexedDB. PDF viewing uses the browser PDF viewer. Markdown and text display as plain text.
+- In **Library**, import a local PDF, Markdown or text file up to 10 MB. Files stay in the browser’s IndexedDB. PDF viewing uses the browser PDF viewer. Text extraction indexes up to 100 pages and 200,000 characters, preserving page numbers. Image-only scans require OCR outside this build. Markdown and text display as plain text. You can paste an article with its source URL or search across imported passages.
 - On desktop localhost, open an imported text document, select or edit its passage in the question panel and ask a question. The local server uses the installed Ollama model `qwen3:8b` to find a supporting quotation. The app checks the quotation against the supplied passage before offering to save it with its source name. The first model request may take longer while Ollama loads.
 - Export saved ideas, notes and collection membership as JSON, Markdown or CSV. Imported file attachments remain in the browser.
 - The desktop regression check runs with `node tests/desktop.cjs` while the server is running. It uses Microsoft Edge and Playwright Core. Set `PLAYWRIGHT_CORE` to its installed module path if needed.

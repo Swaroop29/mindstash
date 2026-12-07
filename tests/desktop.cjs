@@ -26,6 +26,16 @@ async function run() {
       name:"source.txt", mimeType:"text/plain", buffer:Buffer.from("Cedar Library enrolled 37 readers.")
     });
     await page.getByRole("button", {name:"source.txt"}).waitFor();
+    const fixture = await context.newPage();
+    await fixture.setContent("<p>Orchid observations from Tuesday.</p>");
+    const pdf = await fixture.pdf();
+    await fixture.close();
+    await page.locator("input[type=file]").setInputFiles({name:"orchid.pdf",mimeType:"application/pdf",buffer:pdf});
+    await page.getByRole("button",{name:"orchid.pdf",exact:true}).waitFor();
+    await page.getByPlaceholder("Keywords to find in your documents").fill("orchid");
+    await page.getByText("Search passages",{exact:true}).click();
+    await page.getByText("orchid.pdf · page 1 · passage 1").click();
+    await page.getByText("Orchid observations from Tuesday.",{exact:true}).first().waitFor();
     await context.setOffline(true);
     await page.reload();
     await tab("Library");

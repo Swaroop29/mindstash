@@ -3,6 +3,8 @@ import http from "node:http";
 import { readFile } from "node:fs/promises";
 
 const routes = new Map([
+  ["/vendor/pdf.min.mjs", ["../node_modules/pdfjs-dist/build/pdf.min.mjs","text/javascript"]],
+  ["/vendor/pdf.worker.min.mjs", ["../node_modules/pdfjs-dist/build/pdf.worker.min.mjs","text/javascript"]],
   ["/offline.js", ["./offline.js", "text/javascript"]],
   ["/library.js", ["./library.js", "text/javascript"]],
   ["/", ["./index.html", "text/html; charset=utf-8"]],

@@ -536,12 +536,17 @@
       return '<section class="rail-section" aria-labelledby="'+id+'-title"><div class="rail-heading"><div><h2 id="'+id+'-title">'+title+'</h2><p>'+description+'</p></div><div class="rail-controls"><button class="rail-arrow" type="button" data-scroll="'+id+'" data-direction="-1" aria-label="Scroll '+title+' left">'+icon("left")+'</button><button class="rail-arrow" type="button" data-scroll="'+id+'" data-direction="1" aria-label="Scroll '+title+' right">'+icon("right")+'</button></div></div><div class="rail-track" id="'+id+'" tabindex="0" aria-label="'+title+' ideas">'+list.map(poster).join("")+'</div></section>';
     }
     function renderHome() {
-      const p = progress(), active = activeCards(), featured = cards[2];
+      const p = progress(), active = activeCards();
       const hero = '<section class="hero" aria-labelledby="featured-title">'+heroArtwork()+'<div class="hero-content"><span class="hero-kicker">Featured idea · Psychology</span><h1 id="featured-title">Make the first step smaller.</h1><p>Big change often begins with one action you can actually start today.</p><div class="hero-actions"><button class="button primary" type="button" data-open="2">'+icon("play")+' Read idea</button><button class="button secondary" type="button" data-save="2" aria-pressed="'+saved.has(2)+'">'+icon(saved.has(2)?"check":"plus")+(saved.has(2)?" Saved":" Save for later")+'</button></div><div class="hero-progress"><span class="mini-progress"><span style="width:'+p.percent+'%"></span></span><span>'+p.complete+' of '+p.total+' ideas explored</span></div></div></section>';
       if (!active.length) return hero+'<div class="content-shell"><div class="empty"><h2>Choose what sparks your curiosity.</h2><p>Select at least one interest to fill your browse rows.</p><button class="button primary" type="button" data-tab="Explore">Choose interests</button></div></div>';
       const learning = active.filter(function(card){ return card.topic==="Learning"||card.topic==="Psychology"; });
       const perspectives = active.filter(function(card){ return card.topic==="Technology"||card.topic==="Science"||card.topic==="Creativity"; });
-      let rows = rail("for-you","Start exploring","Sample articles and book ideas.",active);
+      const savedTopics = new Set([...saved].map(index => cards[index].topic));
+      const ranked = [...active].sort((left, right) => {
+        const score = card => Number(!seen.has(cards.indexOf(card))) * 2 + Number(savedTopics.has(card.topic));
+        return score(right) - score(left);
+      });
+      let rows = rail("for-you","For you","Unread ideas first, followed by favorites from your interests.",ranked);
       rows += rail("mind-and-memory","Mind & memory","A few ways to learn and grow.",learning);
       rows += rail("different-angles","Different angles","Systems, science, and creative thinking.",perspectives);
       if (saved.size) rows += rail("saved-row","Your saved ideas","Pick up where you left off.",cards.filter(function(card){ return saved.has(cards.indexOf(card)); }));
@@ -687,8 +692,12 @@
     });
     reader.addEventListener("close",function(){
       window.speechSynthesis?.cancel();
+      const row = returnFocus?.closest(".rail-track")?.id;
+      const rowOffset = returnFocus?.closest(".rail-track")?.scrollLeft;
       renderScreen();
-      const restored = returnFocus && returnFocus.isConnected ? returnFocus : screen.querySelector('[data-open="'+returnIdea+'"]');
+      const track = row && document.getElementById(row);
+      if (track) track.scrollLeft = rowOffset;
+      const restored = returnFocus && returnFocus.isConnected ? returnFocus : (track || screen).querySelector('[data-open="'+returnIdea+'"]');
       if (restored) restored.focus(); else main.focus();
       returnFocus = null;
       returnIdea = null;

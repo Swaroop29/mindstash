@@ -185,7 +185,7 @@ async function renderDocuments() {
   const title = document.createElement("h2"); title.textContent = "My documents";
   const label = document.createElement("label"); label.textContent = "Import a PDF, Markdown or text file (up to 10 MB)";
   const input = document.createElement("input"); input.type = "file"; input.accept = ".pdf,.md,.txt";
-  label.className = "document-import"; label.append(input); section.append(title, label); screen.querySelector(".page").append(section);
+  label.className = "document-import"; label.append(input); section.append(title, label, pasteArticle()); screen.querySelector(".page").append(section);
   input.onchange = async () => {
     const file = input.files[0];
     if (!file) return;
@@ -196,8 +196,13 @@ async function renderDocuments() {
     }
     try {
       const id = [file.name,file.size,file.lastModified].join("|");
-      await documentOperation("readwrite", store => store.put({id,name:file.name,file,pdf}));
-      if (section.isConnected) renderScreen(); announce("Document imported");
+      let pages = [];
+      if (pdf) {
+        input.disabled = true;
+        try { pages = await extractPdf(file); } catch { /* Keep the original available in the reader. */ }
+      }
+      await documentOperation("readwrite", store => store.put({id,name:file.name,file,pdf,pages}));
+      if (section.isConnected) renderScreen(); announce(pdf && !pages.length ? "PDF saved. Searchable text unavailable." : "Document imported");
     } catch { announce("Could not save document. Check browser storage."); }
   };
   try {
@@ -205,6 +210,7 @@ async function renderDocuments() {
     const search = document.createElement("input");
     search.type = "search"; search.className = "search-field"; search.placeholder = "Find a document by title";
     search.setAttribute("aria-label", search.placeholder);
+    if (docs.some(doc => !doc.pdf || doc.pages?.length)) section.append(librarySearch(docs));
     if (docs.length) section.append(search);
     const rows = [];
     search.oninput = () => { for (const [name,row] of rows) row.hidden = !name.toLowerCase().includes(search.value.trim().toLowerCase()); };
@@ -293,4 +299,102 @@ function askAboutDocument(textNode, sourceName) {
   });
   section.append(heading, source, question, ask, result, save);
   return section;
+}
+function rankPassages(documents, query) {
+  const terms = [...new Set(query.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])];
+  if (!terms.length) return [];
+  const matches = [];
+  for (const doc of documents) {
+    const paragraphs = doc.text.match(/[^\n]{1,850}/g) || [];
+    paragraphs.forEach((passage, index) => {
+      const words = new Set(passage.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
+      const score = terms.reduce((n, term) => n + Number(words.has(term)), 0);
+      if (!score) return;
+      matches.push({name:doc.name, passage, index, score});
+      matches.sort((a,b) => b.score-a.score || a.index-b.index);
+      matches.splice(5);
+    });
+  }
+  return matches.sort((a,b) => b.score-a.score || a.name.localeCompare(b.name) || a.index-b.index).slice(0,5);
+}
+function librarySearch(docs) {
+  const panel = document.createElement("section");
+  const heading = document.createElement("h3"); heading.textContent = "Search document text";
+  const input = document.createElement("input"); input.className = "search-field"; input.type = "search";
+  input.placeholder = "Keywords to find in your documents"; input.setAttribute("aria-label",input.placeholder);
+  const results = document.createElement("div"); results.setAttribute("aria-live","polite");
+  const search = action("Search passages", async () => {
+    if (!input.value.trim()) { input.focus(); return; }
+    const query = input.value;
+    search.disabled = true;
+    try {
+      const top = [];
+      for (const doc of docs) {
+        const sources = doc.pdf ? (doc.pages || []).map(p => ({name:doc.name+" · page "+p.pageNo,text:p.text})) : [{name:doc.name,text:await doc.file.text()}];
+        top.push(...rankPassages(sources, query));
+        top.sort((a,b) => b.score-a.score);
+        top.splice(5);
+      }
+      results.replaceChildren();
+      for (const item of top.sort((a,b)=>b.score-a.score).slice(0,5)) {
+        const details = document.createElement("details");
+        const summary = document.createElement("summary"); summary.textContent = item.name+" · passage "+(item.index+1);
+        const passage = document.createElement("p"); passage.textContent = item.passage;
+        details.append(summary, passage);
+        if (["localhost","127.0.0.1"].includes(location.hostname)) details.append(askAboutDocument(passage,item.name));
+        results.append(details);
+      }
+      if (!results.childElementCount) results.textContent = "No matching passages.";
+    } catch { results.textContent = "Could not read a document."; }
+    finally { search.disabled = false; }
+  });
+  input.onkeydown = event => { if (event.key === "Enter" && !search.disabled) search.click(); };
+  panel.append(heading,input,search,results);
+  return panel;
+}
+function pasteArticle() {
+  const details = document.createElement("details");
+  const summary = document.createElement("summary"); summary.textContent = "Add article text";
+  const name = document.createElement("input"); name.placeholder = "Article title"; name.maxLength = 180;
+  const source = document.createElement("input"); source.placeholder = "Source URL (optional)"; source.type = "url";
+  const body = document.createElement("textarea"); body.placeholder = "Paste the article passage"; body.rows = 6; body.maxLength = 100000;
+  for (const field of [name,source,body]) { field.className = "search-field"; field.setAttribute("aria-label",field.placeholder); }
+  const submit = action("Save article", async () => {
+    if (!name.value.trim() || !body.value.trim()) { announce("Enter a title and passage."); return; }
+    let url;
+    if (source.value.trim()) {
+      try { url = new URL(source.value); if (!["https:","http:"].includes(url.protocol)) throw Error(); }
+      catch { announce("Enter an HTTP or HTTPS source URL."); source.focus(); return; }
+    }
+    const title = name.value.trim(), text = body.value.trim()+(url ? "\n\nSource: "+url.href : "");
+    const file = new File([text],title,{type:"text/plain"});
+    submit.disabled = true;
+    try {
+      const id = "article:"+Date.now()+":"+Math.random().toString(36).slice(2);
+      await documentOperation("readwrite", store => store.put({id,name:title,file,pdf:false}));
+      if (details.isConnected) renderScreen(); announce("Article saved");
+    } catch { announce("Could not save article"); submit.disabled = false; }
+  });
+  details.className = "reading-tools"; details.append(summary,name,source,body,submit);
+  return details;
+}
+async function extractPdf(file) {
+  const pdfjs = await import("/vendor/pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker.min.mjs";
+  const loading = pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false, useSystemFonts:false});
+  loading.onPassword = () => loading.destroy();
+  const pdf = await loading.promise;
+  const pages = [];
+  let remaining = 200000;
+  try {
+    for (let pageNo = 1; pageNo <= Math.min(pdf.numPages,100) && remaining > 0; pageNo++) {
+      const page = await pdf.getPage(pageNo);
+      const content = await page.getTextContent();
+      const text = content.items.map(item => item.str || "").join(" ").trim().slice(0,remaining);
+      remaining -= text.length;
+      if (text) pages.push({pageNo,text});
+      page.cleanup();
+    }
+    return pages;
+  } finally { await loading.destroy(); }
 }
