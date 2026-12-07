@@ -2,6 +2,14 @@
   "name": "mindstash-local",
   "version": "0.1.0",
   "private": true,
-  "scripts": { "start": "node app/serve.mjs", "test:desktop": "node tests/desktop.cjs" },
-  "dependencies": { "pdfjs-dist": "6.5.438" }
+  "scripts": {
+    "start": "node app/serve.mjs",
+    "test:desktop": "node tests/desktop.cjs"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1"
+  }
 }

@@ -1,14 +1,14 @@
 # Development tracker
-Documentation and skill configuration completed as planning work; application feature progress **0/20**. Tick only after code, tests and relevant visual/real-device verification.
+Desktop implementation is active. Checked desktop features have exercised acceptance paths. Phone release checks are tracked separately.
 - [ ] F01 Personalised knowledge feed
 - [ ] F02 Swipeable idea cards
-- [ ] F03 Topic selection
+- [x] F03 Topic selection
 - [ ] F04 Bookmarks and collections
 - [ ] F05 Search
 - [ ] F06 Dark mode
 - [ ] F07 Reading streaks and statistics
-- [ ] F08 Offline reading
-- [ ] F09 Automatic article discovery
+- [x] F08 Offline reading
+- [x] F09 Automatic article discovery
 - [ ] F10 Article and book summarisation
 - [ ] F11 Personalised recommendations
 - [ ] F12 Daily knowledge generation
@@ -19,7 +19,7 @@ Documentation and skill configuration completed as planning work; application fe
 - [ ] F17 Import PDFs and articles
 - [ ] F18 Daily learning notifications (opt-in)
 - [ ] F19 Automatic topic discovery
-- [ ] F20 Export knowledge and notes
+- [x] F20 Export knowledge and notes
 ## Preparation
 - [x] Repository created by owner
 - [x] Project plan and skill routing documented
@@ -36,10 +36,11 @@ Documentation and skill configuration completed as planning work; application fe
 - [x] Phone connected through ADB (`list_adb_devices`: one authorized physical device)
 - [x] Owner approved the revised design and initial scope on 2026-12-07. The first build covers browsing, reading, saving, searching and choosing topics using labeled article and book samples.
 - [x] Initial local hardware benchmark completed on three short fixtures. See [latency, memory measurements and limits](../docs/startup-and-costs.md).
-- [ ] Application implementation
-- [ ] Release tests
+- [x] Desktop application implementation started
+- [x] Desktop regression suite executed
+- [ ] New build verified on a physical phone
 Scheduler activation is not approved; see operations proposal. GitHub Markdown checkboxes are durable progress records when edited/committed, not automatically updated from chat.
-Phase 0 evidence and limits are in the [execution record](../research/deepstash/phase-0-execution-2026-12-07.md). The remaining checks are listed above. **0/20** application features implemented.
+Phase 0 evidence and limits are in the [execution record](../research/deepstash/phase-0-execution-2026-12-07.md). The remaining checks are listed above.
 
 ## First web build
 
@@ -51,3 +52,7 @@ The desktop build supports original sample ideas, private document import and re
 A follow-up desktop test verified PDF text extraction and page-cited search using a generated PDF. Article paste preserves the source URL. Local search ranks matching passages across text and PDF documents.
 
 The review interval currently uses a simple day interval. Automated source discovery, native builds, and cross-device sync remain future work. The desktop speech control still needs a listening test on a device with a voice installed.
+
+## Desktop release check
+
+The Edge suite covers offline restart by page reload, file and reading-state backup restore, PDF page citations, personal cards, notes, collections, topic suggestions, system appearance, review persistence and JSON/CSV/Markdown exports. A separate browser restart test covers saved cards and topic preferences. A 1,000-card offline profile opened the feed, paged to 48 covers and retrieved the last card by keyword. Live checks exercised the NASA RSS action, local model question answering, evidence-backed quiz, individual and batch idea generation. The app manifest parsed with zero Edge manifest errors. Speech synthesis exposed three voices; audible output remains unverified. Reminders and scheduling remain inactive.

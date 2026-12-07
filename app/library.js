@@ -15,6 +15,14 @@ function readerExtras(card) {
     writeList("notes", [...notes]);
   };
   section.append(label, input);
+  const feedback = new Set(readList("less-like-this",[]));
+  const less = action(feedback.has(card.key) ? "Undo show less" : "Show less in For you", () => {
+    if (feedback.has(card.key)) feedback.delete(card.key); else feedback.add(card.key);
+    writeList("less-like-this",[...feedback]);
+    less.textContent = feedback.has(card.key) ? "Undo show less" : "Show less in For you";
+    announce("Feed preference updated");
+  });
+  section.append(less);
   if ("speechSynthesis" in window) {
     const listen = document.createElement("button");
     listen.className = "button";
@@ -27,7 +35,11 @@ function readerExtras(card) {
       listen.textContent = "Stop listening";
       speechSynthesis.speak(voice);
     };
-    section.append(listen);
+    const pause = action("Pause speech", () => {
+      if (speechSynthesis.paused) { speechSynthesis.resume(); pause.textContent = "Pause speech"; }
+      else if (speechSynthesis.speaking) { speechSynthesis.pause(); pause.textContent = "Resume speech"; }
+    });
+    section.append(listen, pause);
   }
   const tools = document.createElement("details");
   tools.className = "reading-tools";
@@ -123,7 +135,12 @@ function renderGroups() {
     const grid = document.createElement("div");
     grid.className = "grid";
     grid.innerHTML = cards.filter(card => keys.includes(card.key)).map(poster).join("");
-    section.append(title, grid, action("Delete collection", () => {
+    section.append(title, grid, action("Rename collection", () => {
+      const updated = prompt("Collection name", name)?.trim();
+      if (!updated || updated === name) return;
+      if (groups.has(updated) || updated.length > 80) { announce("Choose a unique name up to 80 characters"); return; }
+      groups.delete(name); changeGroup(updated, keys); renderScreen();
+    }), action("Delete collection", () => {
       if (!confirm("Delete this collection? Your ideas and notes will stay available.")) return;
       changeGroup(name, null);
       renderScreen();
@@ -160,6 +177,15 @@ async function showDocument(doc) {
   const body = document.createElement("div");
   body.className = "reader-body";
   body.append(close, title);
+  if (doc.sourceUrl) {
+    try {
+      const address = new URL(doc.sourceUrl);
+      if (["http:","https:"].includes(address.protocol)) {
+        const link = document.createElement("a"); link.href = address.href; link.target = "_blank";
+        link.rel = "noopener noreferrer"; link.textContent = "Open original article"; body.append(link);
+      }
+    } catch { /* Documents can be saved without a URL. */ }
+  }
   let url;
   if (doc.pdf) {
     url = URL.createObjectURL(new Blob([doc.file], {type:"application/pdf"}));
@@ -174,14 +200,14 @@ async function showDocument(doc) {
     const text = document.createElement("p");
     text.style.whiteSpace = "pre-wrap"; text.style.overflowWrap = "anywhere";
     text.textContent = await doc.file.text(); body.append(text);
-    if (["localhost","127.0.0.1"].includes(location.hostname)) body.append(askAboutDocument(text, doc.name));
+    if (!doc.linkOnly && ["localhost","127.0.0.1"].includes(location.hostname)) body.append(askAboutDocument(text, doc.name));
   }
   dialog.append(body); document.body.append(dialog);
   dialog.addEventListener("close", () => { if (url) URL.revokeObjectURL(url); dialog.remove(); }, {once:true});
   dialog.showModal(); close.focus();
 }
 async function renderDocuments() {
-  const section = document.createElement("section");
+  const section = document.createElement("section"); section.className = "documents-panel";
   const title = document.createElement("h2"); title.textContent = "My documents";
   const label = document.createElement("label"); label.textContent = "Import a PDF, Markdown or text file (up to 10 MB)";
   const input = document.createElement("input"); input.type = "file"; input.accept = ".pdf,.md,.txt";
@@ -210,8 +236,11 @@ async function renderDocuments() {
     const search = document.createElement("input");
     search.type = "search"; search.className = "search-field"; search.placeholder = "Find a document by title";
     search.setAttribute("aria-label", search.placeholder);
-    if (docs.some(doc => !doc.pdf || doc.pages?.length)) section.append(librarySearch(docs));
-    if (docs.length) section.append(search);
+    if (docs.some(doc => !doc.pdf || doc.pages?.length)) {
+      section.append(librarySearch(docs));
+      if (["localhost","127.0.0.1"].includes(location.hostname)) section.append(dailyIdeas(docs));
+    }
+    if (docs.length > 3) section.append(search);
     const rows = [];
     search.oninput = () => { for (const [name,row] of rows) row.hidden = !name.toLowerCase().includes(search.value.trim().toLowerCase()); };
     for (const doc of docs) {
@@ -276,8 +305,8 @@ function askAboutDocument(textNode, sourceName) {
     try {
       if (!verified) return;
       const {name, content} = verified;
-      const file = new File([content+"\n\nSource: "+sourceName], name+".txt", {type:"text/plain"});
-      await documentOperation("readwrite", store => store.put({id:"passage:"+name+":"+content,name,file,pdf:false}));
+      const card = addPassageCard(name, content, sourceName);
+      if (!card) { result.textContent = "Could not save idea. Check browser storage."; return; }
       save.disabled = true; save.textContent = "Saved to Library";
       if (tab === "Library") renderScreen();
     } catch { result.textContent = "Could not save passage"; }
@@ -297,7 +326,37 @@ function askAboutDocument(textNode, sourceName) {
     } catch { result.textContent = "Connect to the local MindStash server and try again."; }
     finally { ask.disabled = false; }
   });
-  section.append(heading, source, question, ask, result, save);
+  const drafts = document.createElement("div");
+  const generate = async task => {
+    if (!source.value.trim()) return;
+    createIdea.disabled = createQuiz.disabled = true;
+    drafts.textContent = "Preparing from this passage…";
+    try {
+      const res = await fetch("/api/answer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task,question:"Use this source",source:source.value})});
+      const draft = await res.json();
+      if (!draft.evidence) { drafts.textContent = draft.error || "Could not find a supported result."; return; }
+      drafts.replaceChildren();
+      const title = document.createElement("h4"); title.textContent = draft.title || draft.question;
+      const evidence = document.createElement("blockquote"); evidence.textContent = draft.evidence;
+      if (task === "idea") {
+        drafts.append(title,evidence,action("Keep this idea", () => {
+          if (!addPassageCard(draft.title,draft.evidence,sourceName)) { announce("Could not save idea"); return; }
+          drafts.textContent = "Idea saved"; if (tab==="Library") renderScreen();
+        }));
+      } else {
+        const disclosure = document.createElement("details");
+        const reveal = document.createElement("summary"); reveal.textContent = "Reveal answer";
+        const answer = document.createElement("p"); answer.textContent = draft.answer;
+        disclosure.append(reveal,answer,evidence);
+        drafts.append(title,disclosure);
+      }
+    } catch { drafts.textContent = "The local model is unavailable."; }
+    finally { createIdea.disabled = createQuiz.disabled = false; }
+  };
+  const createIdea = action("Generate idea", () => generate("idea"));
+  const createQuiz = action("Quiz me", () => generate("quiz"));
+  section.className = "document-tool";
+  section.append(heading, source, question, ask, result, save, createIdea, createQuiz, drafts);
   return section;
 }
 function rankPassages(documents, query) {
@@ -318,10 +377,10 @@ function rankPassages(documents, query) {
   return matches.sort((a,b) => b.score-a.score || a.name.localeCompare(b.name) || a.index-b.index).slice(0,5);
 }
 function librarySearch(docs) {
-  const panel = document.createElement("section");
+  const panel = document.createElement("section"); panel.className = "document-tool";
   const heading = document.createElement("h3"); heading.textContent = "Search document text";
   const input = document.createElement("input"); input.className = "search-field"; input.type = "search";
-  input.placeholder = "Keywords to find in your documents"; input.setAttribute("aria-label",input.placeholder);
+  input.placeholder = "Question or keywords to find in your documents"; input.setAttribute("aria-label",input.placeholder);
   const results = document.createElement("div"); results.setAttribute("aria-live","polite");
   const search = action("Search passages", async () => {
     if (!input.value.trim()) { input.focus(); return; }
@@ -340,11 +399,30 @@ function librarySearch(docs) {
         const details = document.createElement("details");
         const summary = document.createElement("summary"); summary.textContent = item.name+" · passage "+(item.index+1);
         const passage = document.createElement("p"); passage.textContent = item.passage;
-        details.append(summary, passage);
+        details.append(summary, passage, action("Save as idea", () => {
+          const title = item.passage.slice(0,80);
+          if (!addPassageCard(title,item.passage,item.name)) { announce("Could not save idea"); return; }
+          renderScreen(); announce("Idea saved to Library");
+        }));
         if (["localhost","127.0.0.1"].includes(location.hostname)) details.append(askAboutDocument(passage,item.name));
         results.append(details);
       }
       if (!results.childElementCount) results.textContent = "No matching passages.";
+      else if (["localhost","127.0.0.1"].includes(location.hostname)) {
+        const response = document.createElement("p"); response.setAttribute("role","status");
+        const ask = action("Answer from these sources", async () => {
+          ask.disabled = true; response.textContent = "Checking the matching passages…";
+          try {
+            const citations = top.slice(0,5);
+            const res = await fetch("/api/answer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:citations.map(c=>c.passage).join("\n\n"),question:query.slice(0,400)})});
+            const answer = await res.json();
+            const match = answer.evidence && citations.find(c=>c.passage.includes(answer.evidence));
+            response.textContent = match ? answer.evidence+" — "+match.name : answer.error || "No supporting passage found.";
+          } catch {response.textContent = "Local model unavailable.";}
+          finally {ask.disabled = false;}
+        });
+        results.prepend(ask,response);
+      }
     } catch { results.textContent = "Could not read a document."; }
     finally { search.disabled = false; }
   });
@@ -371,7 +449,7 @@ function pasteArticle() {
     submit.disabled = true;
     try {
       const id = "article:"+Date.now()+":"+Math.random().toString(36).slice(2);
-      await documentOperation("readwrite", store => store.put({id,name:title,file,pdf:false}));
+      await documentOperation("readwrite", store => store.put({id,name:title,file,pdf:false,sourceUrl:url?.href}));
       if (details.isConnected) renderScreen(); announce("Article saved");
     } catch { announce("Could not save article"); submit.disabled = false; }
   });
@@ -397,4 +475,238 @@ async function extractPdf(file) {
     }
     return pages;
   } finally { await loading.destroy(); }
+}
+
+function addPassageCard(title, passage, sourceName) {
+  let card = personalCards.find(item => item.body === passage && item.source === sourceName);
+  if (!card) {
+    const key = "personal-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+    card = {key,title,source:sourceName,topic:"My reading",body:passage,take:"Recall the passage in your own words.",art:personalCards.length%8};
+    try { localStorage.setItem("mindstash.v1.personal-cards",JSON.stringify([...personalCards,card])); }
+    catch { return null; }
+    personalCards.push(card);
+    cards.push(card);
+  }
+  if (!topicNames.includes("My reading")) {
+    topicNames.push("My reading"); interests.add("My reading"); writeList("topics",[...interests]);
+  }
+  saved.add(cards.indexOf(card));storeCards("saved",saved);
+  return card;
+}
+function backupControls() {
+  const panel = document.createElement("details"); panel.className = "reading-tools";
+  const label = document.createElement("summary"); label.textContent = "Back up or restore";
+  const fields = ["saved","seen","topics","theme","notes","collections","reading-days","reviews","personal-cards"];
+  const make = action("Download reading backup", () => {
+    const state = Object.fromEntries(fields.map(key => [key,readList(key, key === "topics" ? [...interests] : [])]));
+    const url = URL.createObjectURL(new Blob([JSON.stringify({format:"mindstash-reading-v1",state})], {type:"application/json"}));
+    const link = document.createElement("a"); link.download = "mindstash-reading-backup.json"; link.href = url; link.click();
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+  });
+  const note = document.createElement("p"); note.textContent = "Includes ideas, notes, collections, preferences and review progress. Use the document backup below for imported files.";
+  const restoreLabel = document.createElement("label"); restoreLabel.textContent = "Restore reading backup";
+  const input = document.createElement("input"); input.type = "file"; input.accept = ".json"; restoreLabel.append(input);
+  input.onchange = async () => {
+    try {
+      const file = input.files[0]; if (!file) return;
+      if (file.size > 6000000) throw Error();
+      const backup = JSON.parse(await file.text());
+      const state = backup.state;
+      if (backup.format !== "mindstash-reading-v1" || !state || !fields.every(key => Array.isArray(state[key]))) throw Error();
+      const strings = list => list.every(x => typeof x === "string");
+      if (!["saved","seen","topics","theme","reading-days"].every(key=>strings(state[key])) ||
+          !state.notes.every(x=>Array.isArray(x)&&x.length===2&&strings(x)) ||
+          !state.collections.every(x=>Array.isArray(x)&&typeof x[0]==="string"&&Array.isArray(x[1])&&strings(x[1])) ||
+          !state.reviews.every(x=>Array.isArray(x)&&typeof x[0]==="string"&&typeof x[1]?.due==="string"&&Number.isInteger(x[1].interval)) ||
+          !state["personal-cards"].every(x=>x && typeof x.key==="string" && x.key.startsWith("personal-") && ["title","topic","body","source","take"].every(k=>typeof x[k]==="string") && Number.isInteger(x.art)&&x.art>=0&&x.art<=7)) throw Error();
+      if (!confirm("Replace your current reading progress, notes and ideas with this backup?")) return;
+      const previous = new Map();
+      try {
+        for (const key of fields) {
+          const name = "mindstash.v1."+key; previous.set(name,localStorage.getItem(name));
+          localStorage.setItem(name,JSON.stringify(state[key]));
+        }
+      } catch (error) {
+        for (const name of previous.keys()) localStorage.removeItem(name);
+        for (const [name,value] of previous) if (value !== null) localStorage.setItem(name,value);
+        throw error;
+      }
+      location.reload();
+    } catch { announce("Could not restore this file. Choose a MindStash reading backup."); }
+    finally { input.value = ""; }
+  };
+  panel.append(label,note,make,restoreLabel,documentBackupControls());
+  return panel;
+}
+
+function themeChoice() {
+  const label = document.createElement("label"); label.textContent = "Appearance ";
+  const select = document.createElement("select");
+  for (const value of ["dark","light","system"]) select.add(new Option(value[0].toUpperCase()+value.slice(1),value));
+  select.value = theme;
+  select.onchange = () => {
+    theme = select.value; writeList("theme",[theme]); applyPreferredTheme();
+  };
+  label.append(select);
+  return label;
+}
+function applyPreferredTheme() {
+  document.body.classList.toggle("light",theme === "light" || (theme === "system" && matchMedia("(prefers-color-scheme: light)").matches));
+  updateThemeButton();
+}
+matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyPreferredTheme);
+function discoverPanel() {
+  const section = document.createElement("section");
+  const title = document.createElement("h2"); title.textContent = "Discover articles";
+  const output = document.createElement("div"); output.setAttribute("aria-live","polite");
+  const load = action("Find NASA news releases", async () => {
+    load.disabled = true; output.textContent = "Checking NASA’s news feed…";
+    try {
+      const response = await fetch("/api/discover/nasa");
+      if (!response.ok) throw Error();
+      const xml = new DOMParser().parseFromString(await response.text(),"application/xml");
+      const list = document.createElement("ul");
+      for (const item of [...xml.querySelectorAll("item")].slice(0,10)) {
+        const title = item.querySelector("title")?.textContent;
+        let url; try { url = new URL(item.querySelector("link")?.textContent); } catch { continue; }
+        if (!title || url.protocol !== "https:" || !["nasa.gov","www.nasa.gov"].includes(url.hostname)) continue;
+        const row = document.createElement("li"); const link = document.createElement("a");
+        link.href = url.href; link.textContent = title; link.target = "_blank"; link.rel = "noopener noreferrer";
+        row.append(link, action("Save source", async () => {
+          try {
+            const file = new File([title+"\n\nSource: "+url.href],title,{type:"text/plain"});
+            await documentOperation("readwrite",store => store.put({id:url.href,name:title,pdf:false,file,sourceUrl:url.href,linkOnly:true}));
+            announce("Source saved to Library");
+          } catch { announce("Could not save source"); }
+        })); list.append(row);
+      }
+      output.replaceChildren(list); if (!list.children.length) output.textContent = "No articles available.";
+    } catch { output.textContent = "Could not load the feed. Try again when online."; }
+    finally { load.disabled = false; }
+  });
+  section.append(title,load,output); return section;
+}
+let batchActive = false;
+function dailyIdeas(docs) {
+  const panel = document.createElement("section"), heading = document.createElement("h3");
+  panel.className = "document-tool"; heading.textContent = "Daily ideas";
+  const status = document.createElement("p"); status.setAttribute("role","status");
+  let stop = false;
+  const cancel = action("Stop after this idea", () => {stop = true; cancel.disabled = true;});
+  cancel.hidden = true;
+  const start = action("Generate up to 10 ideas", async () => {
+    if (batchActive) { status.textContent = "A generation run is in progress."; return; }
+    batchActive = true; start.disabled = true; stop = false; cancel.hidden = false; cancel.disabled = false;
+    let savedCount = 0, tried = 0;
+    try {
+      const candidates = [];
+      for (const doc of docs) {
+        if (candidates.length === 10) break;
+        if (doc.linkOnly) continue;
+        const sources = doc.pdf ? (doc.pages || []).map(p=>({source:doc.name+" · page "+p.pageNo,text:p.text})) : [{source:doc.name,text:await doc.file.text()}];
+        for (const entry of sources) {
+          if (personalCards.some(c=>c.source === entry.source) || entry.text.trim().length < 40) continue;
+          candidates.push(entry);
+          if (candidates.length === 10) break;
+        }
+      }
+      for (const entry of candidates) {
+        if (stop || !panel.isConnected) break;
+        status.textContent = "Reading "+(++tried)+" of "+candidates.length+"…";
+        const res = await fetch("/api/answer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:"idea",question:"Use this source",source:entry.text.slice(0,6000)})});
+        const result = await res.json();
+        if (!res.ok) throw Error(result.error || "Model unavailable");
+        if (result.evidence && addPassageCard(result.title,result.evidence,entry.source)) savedCount++;
+      }
+      status.textContent = savedCount+" ideas saved from "+tried+" passages.";
+      if (!candidates.length) status.textContent = "Add another source of at least 40 characters to generate a new idea.";
+    } catch(error) {status.textContent = savedCount+" saved. "+error.message;}
+    finally {batchActive = false; start.disabled = false; cancel.hidden = true;}
+  });
+  panel.append(heading,start,cancel,status);
+  return panel;
+}
+function suggestedTopics() {
+  const ignored = new Set(readList("ignored-topics",[]));
+  const rules = [
+    ["Space",/\b(space|orbit|astronomy|telescope|lunar|astronaut|planet)\b/i],
+    ["Learning",/\b(learn|learning|study|studying|recall|memory|teaching)\b/i],
+    ["Technology",/\b(technology|software|computing|algorithm|system)\b/i],
+    ["Nature",/\b(nature|plant|tree|forest|orchid|ecology|species)\b/i],
+    ["Science",/\b(experiment|scientific|science|trial|research)\b/i]
+  ];
+  const section = document.createElement("section");
+  const heading = document.createElement("h2"); heading.textContent = "Suggested topics";
+  for (const [name,match] of rules) {
+    if (ignored.has(name)) continue;
+    const matches = personalCards.filter(card => card.topic === "My reading" && match.test(card.title+" "+card.body));
+    if (!matches.length) continue;
+    if (!section.children.length) section.append(heading);
+    const row = document.createElement("p");
+    row.append(name+" · "+matches.length+" matching "+(matches.length===1?"idea ":"ideas "),action("Apply "+name, () => {
+      for (const card of matches) card.topic = name;
+      writeList("personal-cards",personalCards);
+      if (!topicNames.includes(name)) topicNames.push(name);
+      interests.add(name); writeList("topics",[...interests]);renderScreen();
+    }),action("Dismiss "+name, () => {
+      ignored.add(name);writeList("ignored-topics",[...ignored]);row.remove();
+      if (section.children.length===1) section.remove();
+    }));
+    section.append(row);
+  }
+  return section;
+}
+function documentBackupControls() {
+  const section = document.createElement("section");
+  const status = document.createElement("p"); status.setAttribute("role","status");
+  const limit = 30 * 1024 * 1024;
+  const download = action("Download document backup",async () => {
+    download.disabled = true;
+    try {
+      const docs = await documentOperation("readonly",store=>store.getAll());
+      if (docs.reduce((sum,doc)=>sum+doc.file.size,0)>limit) throw Error("Keep original files separately for libraries larger than 30 MB.");
+      const records = [];
+      for (const doc of docs) {
+        const encoded = await new Promise((resolve,reject)=>{
+          const reader = new FileReader(); reader.onload = () => resolve(reader.result.split(",")[1]); reader.onerror = reject;
+          reader.readAsDataURL(doc.file);
+        });
+        records.push({id:doc.id,name:doc.name,pdf:doc.pdf,sourceUrl:doc.sourceUrl,linkOnly:doc.linkOnly,encoded});
+      }
+      const url = URL.createObjectURL(new Blob([JSON.stringify({format:"mindstash-documents-v1",records})],{type:"application/json"}));
+      const link = document.createElement("a"); link.href = url; link.download = "mindstash-documents.json"; link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      status.textContent = records.length+" documents exported.";
+    } catch(error) { status.textContent = error.message || "Could not export documents."; }
+    finally { download.disabled = false; }
+  });
+  const label = document.createElement("label");label.textContent = "Restore missing documents";
+  const input = document.createElement("input");input.type = "file";input.accept = ".json";label.append(input);
+  input.onchange = async () => {
+    input.disabled = true;
+    try {
+      const backup = input.files[0]; if (!backup) return;
+      if (backup.size > limit*1.5) throw Error("This backup exceeds the supported size.");
+      const data = JSON.parse(await backup.text());
+      if (data.format !== "mindstash-documents-v1" || !Array.isArray(data.records) || data.records.length > 10000) throw Error("Choose a MindStash document backup.");
+      const existing = new Set(await documentOperation("readonly",store=>store.getAllKeys()));
+      const docs = [];
+      for (const item of data.records) {
+        if (!item || typeof item.id !== "string" || typeof item.name !== "string" || typeof item.encoded !== "string" || typeof item.pdf !== "boolean") throw Error("Invalid document record.");
+        if (existing.has(item.id)) continue;
+        const bytes = Uint8Array.from(atob(item.encoded),c=>c.charCodeAt(0));
+        if (bytes.length>10000000 || !bytes.length) throw Error("Invalid file size.");
+        const file = new File([bytes],item.name,{type:item.pdf?"application/pdf":"text/plain"});
+        if (item.pdf && !(await file.slice(0,5).text()).startsWith("%PDF-")) throw Error("Invalid PDF.");
+        let pages = [];
+        if (item.pdf) { try {pages=await extractPdf(file);} catch {} }
+        docs.push({id:item.id,name:item.name,file,pdf:item.pdf,sourceUrl:typeof item.sourceUrl==="string"?item.sourceUrl:undefined,linkOnly:item.linkOnly===true,pages});
+        existing.add(item.id);
+      }
+      if (docs.length) await documentOperation("readwrite",store => docs.map(doc=>store.add(doc)).at(-1));
+      status.textContent = docs.length+" missing documents restored.";
+    } catch(error) {status.textContent = error.message || "Could not restore document backup.";}
+    finally {input.value="";input.disabled=false;}
+  };
+  section.append(download,label,status);return section;
 }

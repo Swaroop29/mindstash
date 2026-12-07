@@ -2,7 +2,7 @@
 
 A personal, self-hosted AI-powered microlearning and knowledge platform. Public source repository; personal knowledge stays private.
 
-Maintainer: [Swaroop29](https://github.com/Swaroop29). **First web build available.**
+Maintainer: [Swaroop29](https://github.com/Swaroop29). **Desktop reading app available.**
 
 ## Run MindStash locally
 
@@ -28,9 +28,9 @@ From the repository root, install the pinned PDF reader with `npm ci --ignore-sc
 | [Startup and costs](docs/startup-and-costs.md) | Hardware, prerequisites, subscription target |
 
 ## Research and design
-- [Deepstash and REA research plan](research/deepstash/README.md) — public browsing and local tool readiness executed; app-artifact investigation pending.
+- [Deepstash and REA research plan](research/deepstash/README.md) — public browsing and local tool readiness executed; APK analysis deferred by the owner.
 - [Public Deepstash findings](research/deepstash/public-findings.md)
-- [Interactive UI prototype](docs/prototypes/mindstash-ui.html) — streaming-style redesign with original imagery; Edge and physical-phone smoke tested, accessibility and explicit owner approval pending.
+- [Interactive UI prototype](docs/prototypes/mindstash-ui.html) — streaming-style redesign with original imagery; Edge and physical-phone smoke tested, owner-approved design.
 - [UI/UX specification](docs/ui-ux.md)
 - [Design direction](DESIGN.md)
 - [Project inception and decisions](conversations/001-project-inception.md)
@@ -42,8 +42,6 @@ From the repository root, install the pinned PDF reader with `npm ci --ignore-sc
 - [Reviewed skills and routing](research/SKILL-CONFIG.md)
 - [Project skill directory](.agents/skills/)
 
-## Next gate
-Authorized product research, original interactive interface prototype, local hardware benchmark and scope approval before application implementation. No scheduler or notifications activated. No third-party proprietary assets, credentials or private reading content in Git. External contributions are not solicited.
 ## Desktop reading library
 
 Open MindStash at **http://localhost:8766** on the laptop. After the first successful online visit, the service worker caches the reader and its artwork for offline use. Browser storage belongs to the current profile and site address.
@@ -51,5 +49,9 @@ Open MindStash at **http://localhost:8766** on the laptop. After the first succe
 - Open an idea and expand **Notes and collections** to write a note or group ideas. Saved ideas are eligible for self-rated review. Reading on successive local dates builds a streak.
 - In **Library**, import a local PDF, Markdown or text file up to 10 MB. Files stay in the browser’s IndexedDB. PDF viewing uses the browser PDF viewer. Text extraction indexes up to 100 pages and 200,000 characters, preserving page numbers. Image-only scans require OCR outside this build. Markdown and text display as plain text. You can paste an article with its source URL or search across imported passages.
 - On desktop localhost, open an imported text document, select or edit its passage in the question panel and ask a question. The local server uses the installed Ollama model `qwen3:8b` to find a supporting quotation. The app checks the quotation against the supplied passage before offering to save it with its source name. The first model request may take longer while Ollama loads.
-- Export saved ideas, notes and collection membership as JSON, Markdown or CSV. Imported file attachments remain in the browser.
-- The desktop regression check runs with `node tests/desktop.cjs` while the server is running. It uses Microsoft Edge and Playwright Core. Set `PLAYWRIGHT_CORE` to its installed module path if needed.
+- Export saved ideas, notes and collection membership as JSON, Markdown or CSV. Use **You → Back up or restore** for reading-state and document backups. Document restore merges missing files and rebuilds PDF search text.
+- Run `npm run test:desktop` with Microsoft Edge installed and the local server running.
+
+- **Explore** can fetch NASA’s public news-release feed on demand. Save a source and open its original article.
+- In **Library**, search your documents by keyword or question. A matching passage can become a saved reading card. On localhost you can request a local model answer with a citation, generate an extractive idea or quiz, or start a batch of up to ten source passages.
+- The local web manifest supports installing MindStash from a compatible desktop browser. The server must be running for discovery and model requests.

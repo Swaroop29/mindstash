@@ -1,5 +1,5 @@
 # Low-level design
-Proposed interfaces, not implemented.
+The desktop implementation serves GET /api/discover/nasa and POST /api/answer. The latter accepts bounded source text and a question, and supports idea and quiz tasks. It allows one same-origin localhost inference at a time. Answers must contain an exact source passage. Reader notes, collections, preferences and review dates use versioned browser storage. Document bytes and extracted PDF pages use IndexedDB transactions. Additional API contracts below are proposals.
 Public website observation supports a reader flow from a topic directory to topic ideas and related topics, and from a collection overview to constituent books and sample ideas. For MindStash, preserve an explicit source reference on every card and separate curated collections from topics; exact UI behavior and persistence contracts still require original design approval and later tests. These are design implications, not recovered Deepstash internals. See [Phase 0 evidence](../research/deepstash/phase-0-execution-2026-12-07.md).
 ## Module responsibilities
 | Module | Responsibilities |

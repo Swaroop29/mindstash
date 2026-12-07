@@ -1,5 +1,9 @@
 # High-level design
-Status: proposed. A modular monolith reduces memory and operations overhead. SQLite is authoritative; optional vector index is derived/rebuildable. The inspected Windows 11 host has 16 GB physical RAM and a 10-core Intel i5-13450HX; application workload capacity remains unbenchmarked. A physical Android phone has been used for original prototype visual checks, not application performance testing.
+Status: proposed. A modular monolith reduces memory and operations overhead. SQLite is authoritative; optional vector index is derived/rebuildable. The inspected Windows 11 host has 16 GB physical RAM and a 10-core Intel i5-13450HX; initial Ollama measurements are recorded in the startup and costs document. A physical Android phone has been used for original prototype visual checks, not application performance testing.
+## Current desktop implementation
+
+A Node server serves a static browser client. The browser owns reading state in localStorage and private documents in IndexedDB. A service worker caches the reader on localhost. Two server routes provide manual NASA RSS discovery and loopback-only Ollama inference. The SQLite and native-client architecture below describes the broader roadmap.
+
 ## System context
 ```mermaid
 flowchart TD

@@ -1,8 +1,12 @@
+import { discover } from "./discover.mjs";
 import { answerFromDocument } from "./answer.mjs";
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 
 const routes = new Map([
+  ["/manifest.webmanifest", ["./manifest.webmanifest", "application/manifest+json"]],
+  ["/icons/mindstash-192.png", ["./icons/mindstash-192.png", "image/png"]],
+  ["/icons/mindstash-512.png", ["./icons/mindstash-512.png", "image/png"]],
   ["/vendor/pdf.min.mjs", ["../node_modules/pdfjs-dist/build/pdf.min.mjs","text/javascript"]],
   ["/vendor/pdf.worker.min.mjs", ["../node_modules/pdfjs-dist/build/pdf.worker.min.mjs","text/javascript"]],
   ["/offline.js", ["./offline.js", "text/javascript"]],
@@ -13,6 +17,7 @@ const routes = new Map([
 ]);
 const port = Number(process.env.PORT || 8766);
 http.createServer(async (req, res) => {
+  if (req.url === "/api/discover/nasa") { await discover(req,res); return; }
   if (req.url === "/api/answer") { try { await answerFromDocument(req,res,port); } catch { res.destroy(); } return; }
   const route = routes.get(req.url.split("?")[0]);
   if (!route || req.method !== "GET") { res.writeHead(404).end(); return; }

@@ -22,4 +22,4 @@ Personal, self-hosted, original microlearning platform. Target Android, iOS and 
 | F18 | Daily learning notifications | Explicit opt-in reminders; no enabled defaults |
 | F19 | Automatic topic discovery | Suggest relevant clusters/tags; accept/dismiss |
 | F20 | Export knowledge and notes | Markdown, JSON, CSV; optional Anki |
-Nonfunctional targets (unmeasured): cached feed <1 second, 1,000 offline cards, <5% duplicates, source attribution for every published AI card, no mandatory subscription. All features not started. Privacy: keep user library, reading history, keys, licensed documents and extracted proprietary assets out of Git. No third-party paywall bypass.
+Nonfunctional targets (unmeasured): cached feed <1 second, 1,000 offline cards, <5% duplicates, source attribution for every published AI card, no mandatory subscription. See planning/tracker.md for desktop implementation and verification status. Privacy: keep user library, reading history, keys, licensed documents and extracted proprietary assets out of Git. No third-party paywall bypass.

@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0e11">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/mindstash-192.png">
   <title>MindStash — Browse ideas</title>
   <style>
     :root {
@@ -438,6 +440,15 @@
     .page section > p > .button + .button { margin-inline-start: 8px; }
     .document-import { max-width: 540px; padding: 16px; background: var(--surface); border: 1px dashed var(--border); border-radius: 8px; }
     .document-import input { max-width: 100%; }
+    .documents-panel { max-width: 980px; margin-block: 36px; }
+    .documents-panel > h2 { font-size: clamp(1.6rem,3vw,2.2rem); letter-spacing: -.04em; }
+    .document-tool { padding-block: 14px; border-top: 1px solid var(--border); }
+    .document-tool > h3 { margin: 0 0 12px; }
+    .document-tool .button, .document-tool .search-field, .reading-tools .search-field { margin: 0 6px 8px 0; }
+    .document-tool details { padding-block: 8px; }
+    summary { cursor: pointer; }
+    .document-tool blockquote { margin-inline: 0; border-left: 3px solid var(--accent); padding-left: 14px; }
+    .page select { padding: 8px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 5px; font: inherit; }
     [hidden] { display:none !important; }
   </style>
 </head>
@@ -481,6 +492,17 @@
       try { localStorage.setItem("mindstash.v1." + name, JSON.stringify(values)); }
       catch { announce("Browser storage unavailable. Changes last for this visit."); }
     }
+    function html(value) {
+      return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+    }
+    const personalCards = readList("personal-cards", []).filter(card =>
+      card && typeof card.key === "string" && card.key.startsWith("personal-") &&
+      ["title","topic","body","source","take"].every(field => typeof card[field] === "string") &&
+      Number.isInteger(card.art) && card.art >= 0 && card.art <= 7);
+    cards.push(...personalCards);
+    for (const topic of ["My reading","Space","Nature"]) {
+      if (personalCards.some(card=>card.topic===topic)) topicNames.push(topic);
+    }
     function restoreCards(name) {
       const keys = new Set(readList(name, []));
       return new Set(cards.map((card, index) => keys.has(card.key) ? index : -1).filter(index => index >= 0));
@@ -491,7 +513,7 @@
     const saved = restoreCards("saved");
     const seen = restoreCards("seen");
     const interests = new Set(readList("topics", topicNames).filter(topic => topicNames.includes(topic)));
-    let tab = "Today", theme = readList("theme", [])[0] === "light" ? "light" : "dark", query = "", answer = "", readerId = null, returnFocus = null, returnIdea = null;
+    let tab = "Today", theme = ["light","system"].includes(readList("theme", [])[0]) ? readList("theme", [])[0] : "dark", query = "", answer = "", readerId = null, returnFocus = null, returnIdea = null;
     const main = document.getElementById("main");
     const screen = document.getElementById("screen");
     const reader = document.getElementById("reader");
@@ -523,7 +545,7 @@
     }
     function poster(card) {
       const id = cards.indexOf(card);
-      return '<button class="poster" type="button" data-open="'+id+'" aria-label="Read '+card.title+', '+card.topic+'">'+artwork(card)+'<span class="poster-copy"><span class="poster-topic">'+card.topic+'</span><span class="poster-title">'+card.title+'</span><span class="poster-preview">'+card.body+'</span><span class="poster-time">1 min read</span></span></button>';
+      return '<button class="poster" type="button" data-open="'+id+'" aria-label="Read '+html(card.title)+', '+html(card.topic)+'">'+artwork(card)+'<span class="poster-copy"><span class="poster-topic">'+html(card.topic)+'</span><span class="poster-title">'+html(card.title)+'</span><span class="poster-preview">'+html(card.body)+'</span><span class="poster-time">1 min read</span></span></button>';
     }
     function activeCards() { return cards.filter(function(card){ return interests.has(card.topic); }); }
     function progress() {
@@ -531,22 +553,27 @@
       const complete = active.filter(function(card){ return seen.has(cards.indexOf(card)); }).length;
       return {complete:complete,total:active.length,percent:active.length?Math.round(complete/active.length*100):0};
     }
+    const railLimits = new Map();
     function rail(id, title, description, list) {
       if (!list.length) return "";
-      return '<section class="rail-section" aria-labelledby="'+id+'-title"><div class="rail-heading"><div><h2 id="'+id+'-title">'+title+'</h2><p>'+description+'</p></div><div class="rail-controls"><button class="rail-arrow" type="button" data-scroll="'+id+'" data-direction="-1" aria-label="Scroll '+title+' left">'+icon("left")+'</button><button class="rail-arrow" type="button" data-scroll="'+id+'" data-direction="1" aria-label="Scroll '+title+' right">'+icon("right")+'</button></div></div><div class="rail-track" id="'+id+'" tabindex="0" aria-label="'+title+' ideas">'+list.map(poster).join("")+'</div></section>';
+      const limit = railLimits.get(id) || 24;
+      const more = list.length > limit ? '<button class="button" data-more="'+id+'">Show more</button>' : "";
+      return '<section class="rail-section" aria-labelledby="'+id+'-title"><div class="rail-heading"><div><h2 id="'+id+'-title">'+title+'</h2><p>'+description+'</p></div><div class="rail-controls"><button class="rail-arrow" type="button" data-scroll="'+id+'" data-direction="-1" aria-label="Scroll '+title+' left">'+icon("left")+'</button><button class="rail-arrow" type="button" data-scroll="'+id+'" data-direction="1" aria-label="Scroll '+title+' right">'+icon("right")+'</button></div></div><div class="rail-track" id="'+id+'" tabindex="0" aria-label="'+title+' ideas">'+list.slice(0,limit).map(poster).join("")+more+'</div></section>';
     }
     function renderHome() {
       const p = progress(), active = activeCards();
+      const lastKey = readList("last-read", [])[0];
+      const resume = active.find(card => card.key === lastKey);
       const hero = '<section class="hero" aria-labelledby="featured-title">'+heroArtwork()+'<div class="hero-content"><span class="hero-kicker">Featured idea · Psychology</span><h1 id="featured-title">Make the first step smaller.</h1><p>Big change often begins with one action you can actually start today.</p><div class="hero-actions"><button class="button primary" type="button" data-open="2">'+icon("play")+' Read idea</button><button class="button secondary" type="button" data-save="2" aria-pressed="'+saved.has(2)+'">'+icon(saved.has(2)?"check":"plus")+(saved.has(2)?" Saved":" Save for later")+'</button></div><div class="hero-progress"><span class="mini-progress"><span style="width:'+p.percent+'%"></span></span><span>'+p.complete+' of '+p.total+' ideas explored</span></div></div></section>';
       if (!active.length) return hero+'<div class="content-shell"><div class="empty"><h2>Choose what sparks your curiosity.</h2><p>Select at least one interest to fill your browse rows.</p><button class="button primary" type="button" data-tab="Explore">Choose interests</button></div></div>';
       const learning = active.filter(function(card){ return card.topic==="Learning"||card.topic==="Psychology"; });
       const perspectives = active.filter(function(card){ return card.topic==="Technology"||card.topic==="Science"||card.topic==="Creativity"; });
       const savedTopics = new Set([...saved].map(index => cards[index].topic));
-      const ranked = [...active].sort((left, right) => {
-        const score = card => Number(!seen.has(cards.indexOf(card))) * 2 + Number(savedTopics.has(card.topic));
-        return score(right) - score(left);
-      });
-      let rows = rail("for-you","For you","Unread ideas first, followed by favorites from your interests.",ranked);
+      const disliked = new Set(readList("less-like-this",[]));
+      const explored = new Set([...seen].map(index=>cards[index].key));
+      const score = card => Number(!explored.has(card.key))*2 + Number(savedTopics.has(card.topic)) - Number(disliked.has(card.key))*6;
+      const ranked = [...active].sort((left,right)=>score(right)-score(left));
+      let rows = (resume ? rail("continue-reading","Continue reading","", [resume]) : "") + rail("for-you","For you","Unread ideas first, followed by favorites from your interests.",ranked);
       rows += rail("mind-and-memory","Mind & memory","A few ways to learn and grow.",learning);
       rows += rail("different-angles","Different angles","Systems, science, and creative thinking.",perspectives);
       if (saved.size) rows += rail("saved-row","Your saved ideas","Pick up where you left off.",cards.filter(function(card){ return saved.has(cards.indexOf(card)); }));
@@ -582,8 +609,10 @@
       renderNavigation();
       screen.innerHTML = tab==="Today"?renderHome():tab==="Explore"?renderExplore():tab==="Library"?renderLibrary():tab==="Review"?renderReview():renderYou();
       if (tab==="Library") { renderGroups(); renderDocuments(); }
+      if (tab==="You") screen.querySelector(".page").append(themeChoice(), backupControls());
       if (tab==="Explore") {
         document.getElementById("search").value = query;
+        screen.querySelector(".page").append(suggestedTopics(),discoverPanel());
         renderResults();
       }
       if (tab==="Review") renderDue();
@@ -602,7 +631,7 @@
       if (reader.open) reader.close();
       tab = name;
       renderScreen();
-      main.scrollTop = 0;
+      main.scrollTop = 0; window.scrollTo(0,0);
       main.focus();
     }
     function toggleSave(id) {
@@ -625,14 +654,14 @@
     }
     function renderReader() {
       const card = cards[readerId], sequence = readerSequence(), position = sequence.findIndex(function(item){ return cards.indexOf(item)===readerId; });
-      reader.innerHTML = '<button class="reader-close" type="button" data-close aria-label="Close reading view">×</button><div class="reader-visual">'+artwork(card)+'</div><div class="reader-body"><span class="reader-topic">'+card.topic+' · 1 min read</span><h2 id="reader-title">'+card.title+'</h2><p class="reader-copy">'+card.body+'</p><div class="reader-take"><strong>Put it into practice</strong><p>'+card.take+'</p></div><p class="reader-meta">'+card.source+' · '+(position+1)+' of '+sequence.length+'</p><div class="reader-actions"><button class="button" type="button" data-save="'+readerId+'" aria-pressed="'+saved.has(readerId)+'">'+icon(saved.has(readerId)?"check":"plus")+(saved.has(readerId)?" Saved":" Save idea")+'</button><button class="button" type="button" data-reader-step="-1">'+icon("left")+' Previous</button><button class="button primary" type="button" data-reader-step="1">Next idea '+icon("right")+'</button></div></div>';
+      reader.innerHTML = '<button class="reader-close" type="button" data-close aria-label="Close reading view">×</button><div class="reader-visual">'+artwork(card)+'</div><div class="reader-body"><span class="reader-topic">'+html(card.topic)+' · 1 min read</span><h2 id="reader-title">'+html(card.title)+'</h2><p class="reader-copy">'+html(card.body)+'</p><div class="reader-take"><strong>Put it into practice</strong><p>'+html(card.take)+'</p></div><p class="reader-meta">'+html(card.source)+' · '+(position+1)+' of '+sequence.length+'</p><div class="reader-actions"><button class="button" type="button" data-save="'+readerId+'" aria-pressed="'+saved.has(readerId)+'">'+icon(saved.has(readerId)?"check":"plus")+(saved.has(readerId)?" Saved":" Save idea")+'</button><button class="button" type="button" data-reader-step="-1">'+icon("left")+' Previous</button><button class="button primary" type="button" data-reader-step="1">Next idea '+icon("right")+'</button></div></div>';
       window.speechSynthesis?.cancel();
       readerExtras(card);
     }
     function openReader(id,rememberFocus) {
       if (rememberFocus) { returnFocus = document.activeElement; returnIdea = id; }
       readerId = id;
-      recordDay(); seen.add(id);
+      recordDay(); writeList("last-read", [cards[id].key]); seen.add(id);
       storeCards("seen", seen);
       renderReader();
       if (!reader.open) reader.showModal();
@@ -661,6 +690,13 @@
         announce("Interests updated");
         return;
       }
+      if (button.dataset.more) {
+        const name = button.dataset.more;
+        const previous = railLimits.get(name) || 24;
+        railLimits.set(name,previous+24); renderScreen();
+        document.getElementById(name)?.querySelectorAll(".poster")[previous]?.focus();
+        return;
+      }
       if (button.dataset.scroll) {
         const track = document.getElementById(button.dataset.scroll);
         track.scrollBy({left:Number(button.dataset.direction)*track.clientWidth*.8,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
@@ -669,9 +705,9 @@
     document.getElementById("brand").addEventListener("click",function(){ setTab("Today"); });
     document.getElementById("search-shortcut").addEventListener("click",function(){ setTab("Explore"); document.getElementById("search").focus(); });
     document.getElementById("theme").addEventListener("click",function(){
-      theme = theme==="dark"?"light":"dark";
+      theme = document.body.classList.contains("light") ? "dark" : "light";
       writeList("theme", [theme]);
-      document.body.classList.toggle("light",theme==="light");
+      document.body.classList.toggle("light",theme==="light" || (theme==="system" && matchMedia("(prefers-color-scheme: light)").matches));
       updateThemeButton();
       renderScreen();
       if (reader.open) renderReader();
@@ -680,8 +716,9 @@
     });
     function updateThemeButton() {
       const toggle = document.getElementById("theme");
-      toggle.innerHTML = icon(theme==="dark"?"sun":"moon");
-      toggle.title = theme==="dark"?"Switch to light mode":"Switch to dark mode";
+      const light = document.body.classList.contains("light");
+      toggle.innerHTML = icon(light?"moon":"sun");
+      toggle.title = light?"Switch to dark mode":"Switch to light mode";
       toggle.setAttribute("aria-label",toggle.title);
     }
     screen.addEventListener("input",function(event){
@@ -719,7 +756,7 @@
       pointerStart = null;
     });
     reader.addEventListener("pointercancel",function(){ pointerStart = null; });
-    document.body.classList.toggle("light",theme==="light");
+    document.body.classList.toggle("light",theme==="light" || (theme==="system" && matchMedia("(prefers-color-scheme: light)").matches));
     updateThemeButton();
     document.getElementById("search-shortcut").innerHTML = icon("search");
     renderScreen();
