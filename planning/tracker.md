@@ -44,3 +44,8 @@ Phase 0 evidence and limits are in the [execution record](../research/deepstash/
 ## First web build
 
 The app entry point is app/index.html. A persistent Edge profile test saved an idea, changed a topic, closed the browser, reopened the app, and verified the Library, sample source, topic choice and keyword search. Full roadmap feature acceptance remains tracked above.
+## Desktop library verification
+
+The desktop build supports original sample ideas, private document import and reading, notes and collections, three export formats, reading streaks, offline reading on localhost, and manual review of saved ideas. A local Ollama question can return a verbatim passage from an imported text document and save it with attribution. Desktop checks passed in Edge for import, reload, offline access, export contents, review dates, and the local model answer/save flow. Physical-phone release checks are deferred until the device is available.
+
+The review interval currently uses a simple day interval. PDF extraction, multi-document retrieval, automated source discovery, native builds, and cross-device sync remain future work. The desktop speech control still needs a listening test on a device with a voice installed.

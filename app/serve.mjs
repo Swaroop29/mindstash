@@ -1,13 +1,17 @@
+import { answerFromDocument } from "./answer.mjs";
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 
 const routes = new Map([
+  ["/offline.js", ["./offline.js", "text/javascript"]],
+  ["/library.js", ["./library.js", "text/javascript"]],
   ["/", ["./index.html", "text/html; charset=utf-8"]],
   ["/assets/featured-steps.png", ["../docs/prototypes/assets/featured-steps.png", "image/png"]],
   ["/assets/idea-covers.png", ["../docs/prototypes/assets/idea-covers.png", "image/png"]]
 ]);
 const port = Number(process.env.PORT || 8766);
 http.createServer(async (req, res) => {
+  if (req.url === "/api/answer") { try { await answerFromDocument(req,res,port); } catch { res.destroy(); } return; }
   const route = routes.get(req.url.split("?")[0]);
   if (!route || req.method !== "GET") { res.writeHead(404).end(); return; }
   try {
