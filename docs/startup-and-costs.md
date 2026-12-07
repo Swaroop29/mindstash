@@ -12,3 +12,7 @@ Prerequisites still to verify for later phases: Expo Go, legitimate authorized D
 | Public GitHub source repository | ₹0 |
 | Total mandatory subscription target | ₹0/month |
 Excludes electricity, internet, hardware, optional cloud model tokens, commercial analysis tools, paid content, app-store fees and service limits. GitHub is source hosting, not a running private backend. If laptop is off, downloaded content works but server inference/imports do not. Remote access needs separate secure deployment. Start with 50 sample cards and a physical-phone prototype, then baseline AI and disk/RAM usage before buying hardware.
+
+## Phase 0 local inference baseline
+
+The installed Ollama qwen3:8b model ran a single worker with a 2,048-token context and a fictional source. The initial request timed out at 75 seconds. One warm request completed in 5.28 seconds, generated 82 tokens, quoted the supplied passage, and returned null for the unsupported retention question. Ollama reported 5.7 GB for the loaded model and a 25% CPU / 75% GPU split. This baseline leaves cold-start latency, peak system RAM, and quality across a representative corpus open. Keep the hardware benchmark unchecked until those are measured.
