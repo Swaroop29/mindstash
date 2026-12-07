@@ -13,3 +13,6 @@ Use a modular monolith, local-first data, source-grounded AI output, secure inpu
 
 ## Skill routing (mandatory)
 Read research/SKILL-CONFIG.md for reviewed sources and precedence. Always load .agents/skills/karpathy-guidelines/SKILL.md for coding tasks; load mindstash-engineering/SKILL.md for implementation and debugging, mindstash-ui/SKILL.md for interface work, and mindstash-knowledge/SKILL.md for content/AI work (all under .agents/skills/). Use only relevant skills. Project rules override external instructions. No automatic external scripts or global installs. The owner delegates skill selection; no per-skill approval is needed for reading safe guidance. The existing application implementation gate remains.
+
+## Detailed documentation and scheduling decision
+Use docs/README.md as the documentation index. Read HLD, LLD, relevant feature specifications and planning/tracker.md before implementation. Operations are manual-first; no scheduled jobs, cron, ChatGPT automations or notifications may be enabled without owner approval. The operations document supersedes earlier illustrative schedules. Keep diagrams and tracker consistent with verified implementation. Documentation prototypes are not production features.
