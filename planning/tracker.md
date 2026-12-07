@@ -29,13 +29,13 @@ Documentation and skill configuration completed as planning work; application fe
 - [x] Prototype browser smoke verification (Edge: 320 px, 390 px, desktop; interactions and reduced motion)
 - [x] Prototype physical-phone navigation, swipe and theme visual check (original sample content)
 - [x] Streaming-style redesign prototype: original image covers, compact reader, stable mobile bar; Edge checks at 320/390/1280 px and owner phone review
-- [ ] Prototype screen-reader and enlarged-text verification
+- [x] Owner accepted the phone accessibility check. With TalkBack the owner opened and closed the reader repeatedly and heard the control labels. The owner accepted larger text as working. The measured 200% text check was in Edge. Saving with TalkBack was not exercised.
 - [x] REA Codex registration, JADX prerequisite diagnostic and benign example
 - [x] Phase 0 research scope decided by owner. Use public findings and defer Deepstash APK analysis. No APK was inspected.
 - [x] Official Android platform-tools/ADB installed and REA client probe passed
 - [x] Phone connected through ADB (`list_adb_devices`: one authorized physical device)
 - [x] Owner approved the revised design and initial scope on 2026-12-07. The first build covers browsing, reading, saving, searching and choosing topics using labeled article and book samples.
-- [ ] Hardware benchmark
+- [x] Initial local hardware benchmark completed on three short fixtures. See [latency, memory measurements and limits](../docs/startup-and-costs.md).
 - [ ] Application implementation
 - [ ] Release tests
 Scheduler activation is not approved; see operations proposal. GitHub Markdown checkboxes are durable progress records when edited/committed, not automatically updated from chat.
