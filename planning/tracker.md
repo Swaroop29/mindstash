@@ -34,9 +34,9 @@ Documentation and skill configuration completed as planning work; application fe
 - [ ] Authorized Deepstash app-artifact investigation (published terms restrict analysis; chat permission issuer/scope not yet verified; no APK inspection)
 - [x] Official Android platform-tools/ADB installed and REA client probe passed
 - [x] Phone connected through ADB (`list_adb_devices`: one authorized physical device)
-- [ ] Revised interactive UI prototype explicitly approved
+- [x] Owner approved the revised design and initial scope on 2026-12-07. The first build covers browsing, reading, saving, searching and choosing topics using labeled article and book samples.
 - [ ] Hardware benchmark
 - [ ] Application implementation
 - [ ] Release tests
 Scheduler activation is not approved; see operations proposal. GitHub Markdown checkboxes are durable progress records when edited/committed, not automatically updated from chat.
-Phase 0 evidence and limits: [2026-12-07 execution record](../research/deepstash/phase-0-execution-2026-12-07.md). The design/scope approval and hardware workload benchmark remain gates; **0/20** application features implemented.
+Phase 0 evidence and limits are in the [execution record](../research/deepstash/phase-0-execution-2026-12-07.md). The remaining checks and research decision are listed above. **0/20** application features implemented.
