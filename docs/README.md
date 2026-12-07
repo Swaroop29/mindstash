@@ -20,4 +20,4 @@ All designs are proposals unless explicitly marked verified. No application code
 ## Phase 0 evidence
 - [Public product findings](../research/deepstash/public-findings.md)
 - [Phase 0 execution evidence](../research/deepstash/phase-0-execution-2026-12-07.md)
-- [Interactive UI prototype](prototypes/mindstash-ui.html) — browser and physical-phone smoke tested; accessibility, enlarged-text checks and owner approval pending.
+- [Interactive UI prototype](prototypes/mindstash-ui.html) — streaming-style redesign with original imagery; browser and physical-phone smoke tested, accessibility, enlarged-text checks and explicit owner approval pending.

@@ -1,18 +1,34 @@
-# Application design
-Read DESIGN.md and mindstash-ui skill. Original editorial identity: ink #141816, paper #F4F2E9, sage #B9CF9D, amber #D9A66F, mist #8F9B90 are proposed tokens, not approved accessibility results.
+# Application interface proposal
+
+The owner requested a Netflix-like browsing interface. The [interactive MindStash prototype](prototypes/mindstash-ui.html) explores that direction with a featured idea, horizontal cover rows, and a focused reader. It uses original sample ideas and generated artwork. This changes the interface proposal; no application features have been implemented.
+
 ```mermaid
 flowchart TD
-  Onboarding[Choose topics and goals] --> Today
-  Today[Today: daily deck] --> Detail[Idea detail / source / audio]
-  Today --> Explore[Explore: topics and search]
-  Today --> Library[Library: collections and notes]
-  Today --> Review[Review: quiz and spaced repetition]
-  Today --> You[You: progress and settings]
-  Explore --> Import[Import URL or PDF]
-  Library --> Chat[Knowledge chat with citations]
-  Detail --> Library
+  Today[Today: featured idea and browse rows] --> Reader[Reader: idea and practical action]
+  Today --> Explore[Explore: search and interests]
+  Today --> Library[Library: saved ideas]
+  Today --> Review[Review: sample recall question]
+  Today --> You[You: session progress and appearance]
+  Explore --> Reader
+  Library --> Reader
+  Reader --> Library
 ```
-Today: large idea title, brief body, practical takeaway, optional licensed illustration, source, save/listen controls, swipe with buttons and position feedback. Explore: topic filters, search, suggested new topics, import. Library: saved cards, collections, notes, offline downloads, export and chat. Review: due count, quiz feedback and spaced repetition. You: streak, statistics, theme, preferences, opt-in notifications, manual generate and backup.
-Reference design principles: Readwise Reader typography, Headway editorial illustration, Are.na organization, Duolingo feedback; do not copy their branding/assets. Avoid generic purple gradients, repeated card wrappers, gratuitous animation and decorative labels. Use one token system, native controls, accessible contrast, text scaling, reduced motion, touch targets, focus, screen readers and explicit loading/empty/error/offline states.
-Prototype gate: wireframes, interactive navigation and card gestures, light/dark, actual phone-size screenshots, visual critique via Expo/Anthropic/Impeccable guidance. No approved prototype yet.
-Browser and physical-phone smoke checks are recorded in the [Phase 0 execution report](../research/deepstash/phase-0-execution-2026-12-07.md). The phone showed readable light and dark layouts after owner-performed navigation, swipe and theme changes. The initial small viewport can place card controls below the fixed bottom navigation until scrolled. Screen-reader, enlarged-text and owner design approval remain pending. The sample progress target was corrected to use the active deck length.
+
+## Screen behavior demonstrated
+
+| Screen | Main action | Prototype behavior |
+|---|---|---|
+| Today | Read a featured or browsed idea | Featured artwork, progress, scrollable topic rows, cover previews, save action |
+| Explore | Find an idea | Local sample search and interest toggles |
+| Library | Resume a saved idea | Saved covers and an empty state |
+| Review | Recall a concept | One sample question with immediate feedback |
+| You | Check progress | Session-only seen and saved counts |
+| Reader | Understand and act | Compact dialog on mobile; save, previous/next, keyboard arrows and swipe |
+
+## Interaction and accessibility
+
+Use semantic navigation, a skip link, visible focus, labeled icon buttons, live status messages, native search and radio inputs, and a native dialog. Every gesture has a button equivalent. The mobile bar stays outside the scrolling content to prevent it shifting with page scroll. Respect reduced motion and phone safe areas. The light appearance is optional, while the featured artwork remains dark for contrast and visual continuity. Covers and sample writing belong to MindStash; production content will need explicit source references.
+
+## Verification and pending work
+
+The [Phase 0 execution report](../research/deepstash/phase-0-execution-2026-12-07.md) separates checks of the earlier editorial prototype from checks of this revised design. Browser verification covers 320 px, 390 px, and desktop widths, navigation, search, save/Library, review feedback, reader controls, theme, and overflow. The owner reviewed the revision on a physical phone and reported that the bar and reader sizing look fixed; one REA phone frame independently shows the redesigned Today screen. Screen-reader and enlarged-text checks, explicit owner approval, and complete loading/error/offline states remain before the production interface gate is met.

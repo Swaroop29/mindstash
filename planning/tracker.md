@@ -28,12 +28,13 @@ Documentation and skill configuration completed as planning work; application fe
 - [x] Interactive HTML prototype source committed
 - [x] Prototype browser smoke verification (Edge: 320 px, 390 px, desktop; interactions and reduced motion)
 - [x] Prototype physical-phone navigation, swipe and theme visual check (original sample content)
+- [x] Streaming-style redesign prototype: original image covers, compact reader, stable mobile bar; Edge checks at 320/390/1280 px and owner phone review
 - [ ] Prototype screen-reader and enlarged-text verification
 - [x] REA Codex registration, JADX prerequisite diagnostic and benign example
 - [ ] Authorized Deepstash app-artifact investigation (published terms restrict analysis; chat permission issuer/scope not yet verified; no APK inspection)
 - [x] Official Android platform-tools/ADB installed and REA client probe passed
 - [x] Phone connected through ADB (`list_adb_devices`: one authorized physical device)
-- [ ] Original interactive UI prototype approved
+- [ ] Revised interactive UI prototype explicitly approved
 - [ ] Hardware benchmark
 - [ ] Application implementation
 - [ ] Release tests
