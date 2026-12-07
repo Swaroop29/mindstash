@@ -31,7 +31,7 @@ Documentation and skill configuration completed as planning work; application fe
 - [x] Streaming-style redesign prototype: original image covers, compact reader, stable mobile bar; Edge checks at 320/390/1280 px and owner phone review
 - [ ] Prototype screen-reader and enlarged-text verification
 - [x] REA Codex registration, JADX prerequisite diagnostic and benign example
-- [ ] Authorized Deepstash app-artifact investigation (published terms restrict analysis; chat permission issuer/scope not yet verified; no APK inspection)
+- [x] Phase 0 research scope decided by owner. Use public findings and defer Deepstash APK analysis. No APK was inspected.
 - [x] Official Android platform-tools/ADB installed and REA client probe passed
 - [x] Phone connected through ADB (`list_adb_devices`: one authorized physical device)
 - [x] Owner approved the revised design and initial scope on 2026-12-07. The first build covers browsing, reading, saving, searching and choosing topics using labeled article and book samples.
@@ -39,4 +39,4 @@ Documentation and skill configuration completed as planning work; application fe
 - [ ] Application implementation
 - [ ] Release tests
 Scheduler activation is not approved; see operations proposal. GitHub Markdown checkboxes are durable progress records when edited/committed, not automatically updated from chat.
-Phase 0 evidence and limits are in the [execution record](../research/deepstash/phase-0-execution-2026-12-07.md). The remaining checks and research decision are listed above. **0/20** application features implemented.
+Phase 0 evidence and limits are in the [execution record](../research/deepstash/phase-0-execution-2026-12-07.md). The remaining checks are listed above. **0/20** application features implemented.
