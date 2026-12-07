@@ -4,12 +4,15 @@
   "private": true,
   "scripts": {
     "start": "node app/serve.mjs",
-    "test:desktop": "node tests/desktop.cjs"
+    "test:desktop": "node tests/desktop.cjs",
+    "test:accessibility": "node tests/accessibility.cjs",
+    "test": "npm run test:desktop && npm run test:accessibility"
   },
   "dependencies": {
     "pdfjs-dist": "6.5.438"
   },
   "devDependencies": {
+    "axe-core": "4.14.1",
     "playwright-core": "1.65.1"
   }
 }

@@ -56,3 +56,7 @@ The review interval currently uses a simple day interval. Automated source disco
 ## Desktop release check
 
 The Edge suite covers offline restart by page reload, file and reading-state backup restore, PDF page citations, personal cards, notes, collections, topic suggestions, system appearance, review persistence and JSON/CSV/Markdown exports. A separate browser restart test covers saved cards and topic preferences. A 1,000-card offline profile opened the feed, paged to 48 covers and retrieved the last card by keyword. Live checks exercised the NASA RSS action, local model question answering, evidence-backed quiz, individual and batch idea generation. The app manifest parsed with zero Edge manifest errors. Speech synthesis exposed three voices; audible output remains unverified. Reminders and scheduling remain inactive.
+
+### Final desktop smoke checks
+
+Edge reported no automated WCAG A/AA findings on the five destinations and expanded reader in both themes at 390 and 1280 px. A fresh Edge process using an existing profile opened and read a saved idea offline. Speech synthesis entered speaking, paused and stopped states. The audible result still needs a listening check. The local model endpoint rejected a foreign origin and an empty request. Run `npm test` against a running local server to repeat the desktop regression and accessibility checks.

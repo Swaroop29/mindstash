@@ -55,3 +55,7 @@ Open MindStash at **http://localhost:8766** on the laptop. After the first succe
 - **Explore** can fetch NASA’s public news-release feed on demand. Save a source and open its original article.
 - In **Library**, search your documents by keyword or question. A matching passage can become a saved reading card. On localhost you can request a local model answer with a citation, generate an extractive idea or quiz, or start a batch of up to ten source passages.
 - The local web manifest supports installing MindStash from a compatible desktop browser. The server must be running for discovery and model requests.
+
+### Desktop release checks
+
+With the local server running, use `npm test` for the library regression suite and accessibility scans. The suite uses isolated browser profiles and original test fixtures. Both themes were scanned on five destinations and the open reader at 390 px and 1280 px. A separate process-restart check verified that a saved idea opened after restarting Edge with the browser offline.
