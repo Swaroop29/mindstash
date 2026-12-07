@@ -1,17 +1,40 @@
 # MindStash
 
-A self-hosted AI-powered microlearning and personal knowledge platform. Public source repository; personal knowledge stays private.
+A personal, self-hosted AI-powered microlearning and knowledge platform. Public source repository; personal knowledge stays private.
 
-Maintainer: [Swaroop29](https://github.com/Swaroop29). Currently in documentation and research phase; no runnable application yet.
+Maintainer: [Swaroop29](https://github.com/Swaroop29). **Documentation and research phase — 0/20 application features implemented.**
 
-## Project documentation
-- [Complete project plan and 20 requirements](docs/PROJECT-PLAN.md)
+## Start here
+- [Complete documentation hub](docs/README.md)
+- [Original consolidated project plan](docs/PROJECT-PLAN.md)
+- [All 20 product requirements](docs/requirements.md)
+- [Development tracker](planning/tracker.md)
+- [Implementation roadmap and Gantt chart](planning/roadmap.md)
+
+## Engineering design
+| Document | Purpose |
+|---|---|
+| [HLD](docs/HLD.md) | System architecture, technology stack, data flow |
+| [LLD](docs/LLD.md) | Internal modules, API contracts, sequences |
+| [Database design](docs/database-design.md) | ER diagram, tables, offline sync |
+| [AI pipeline](docs/ai-pipeline.md) | Discovery, generation, validation, retrieval |
+| [Recommendation engine](docs/recommendation-engine.md) | Ranking formula and weights |
+| [Interactive calculator](docs/prototypes/recommendation-calculator.html) | Download HTML and open locally; GitHub preview does not execute scripts |
+| [Operations](docs/operations.md) | Manual-first jobs; optional scheduling requires approval |
+| [Startup and costs](docs/startup-and-costs.md) | Hardware, prerequisites, subscription target |
+
+## Research and design
+- [Deepstash and REA research plan](research/deepstash/README.md) — not yet executed.
+- [UI/UX specification](docs/ui-ux.md)
 - [Design direction](DESIGN.md)
-- [Agent instructions](AGENTS.md)
-- [Claude Code instructions](CLAUDE.md)
-- [Skills research and registry](research/SKILLS.md)
-- [Karpathy-inspired project skill](.agents/skills/karpathy-guidelines/SKILL.md)
 - [Project inception and decisions](conversations/001-project-inception.md)
 
+## Agent skills
+- [AGENTS.md](AGENTS.md) — mandatory entry point.
+- [CLAUDE.md](CLAUDE.md)
+- [Skills research](research/SKILLS.md)
+- [Reviewed skills and routing](research/SKILL-CONFIG.md)
+- [Project skill directory](.agents/skills/)
+
 ## Next gate
-Review skill sources and versions, conduct authorized product research, approve original interface prototype and benchmark local development environment before application implementation. No third-party proprietary assets or private content in this repository. External contributions are not solicited.
+Authorized product research, original interactive interface prototype, local hardware benchmark and scope approval before application implementation. No scheduler or notifications activated. No third-party proprietary assets, credentials or private reading content in Git. External contributions are not solicited.
