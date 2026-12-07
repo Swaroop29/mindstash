@@ -16,3 +16,7 @@ All documents are proposals unless explicitly marked verified. No application co
 | [Development tracker](../planning/tracker.md) | All 20 features, actual status |
 | [Skills](../research/SKILL-CONFIG.md) | Reviewed skills and activation rules |
 | [Original consolidated plan](PROJECT-PLAN.md) | Historical proposal, superseded where noted |
+
+## Phase 0 evidence
+- [Public product findings](../research/deepstash/public-findings.md)
+- [Interactive UI prototype](prototypes/mindstash-ui.html) — source committed; browser verification and owner approval pending.
