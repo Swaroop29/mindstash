@@ -1,5 +1,5 @@
 # High-level design
-Status: proposed. A modular monolith reduces memory and operations overhead. SQLite is authoritative; optional vector index is derived/rebuildable. The inspected Windows 11 host has 16 GB physical RAM and a 10-core Intel i5-13450HX; application workload capacity remains unbenchmarked. A physical Android phone remains a proposed test target.
+Status: proposed. A modular monolith reduces memory and operations overhead. SQLite is authoritative; optional vector index is derived/rebuildable. The inspected Windows 11 host has 16 GB physical RAM and a 10-core Intel i5-13450HX; application workload capacity remains unbenchmarked. A physical Android phone has been used for original prototype visual checks, not application performance testing.
 ## System context
 ```mermaid
 flowchart TD
