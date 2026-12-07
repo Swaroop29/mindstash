@@ -1,0 +1,42 @@
+# High-level design
+Status: proposed. A modular monolith reduces memory and operations overhead. SQLite is authoritative; optional vector index is derived/rebuildable. Initial development targets Windows 8 GB and a physical Android phone.
+## System context
+```mermaid
+flowchart TD
+  RSS[Permitted RSS and articles] --> Ingest[Content ingestion]
+  PDF[Authorized PDFs and books] --> Ingest
+  User[Manual URLs and files] --> Ingest
+  Ingest --> AI[Local AI processing]
+  AI --> DB[(SQLite)]
+  AI --> Index[(Optional vector index)]
+  DB <--> API[FastAPI modular monolith]
+  Index <--> API
+  API <--> Mobile[Expo mobile app]
+  API <--> Web[React web app]
+  Mobile <--> Cache[(Device SQLite)]
+  API --> Jobs[Manual jobs / optional scheduler]
+  Jobs --> Ingest
+```
+## Stack
+| Component | Candidate |
+|---|---|
+| Mobile | React Native, Expo Router, Reanimated and Gesture Handler |
+| Web | React/TypeScript; evaluate Expo web reuse before separate app |
+| API | Python FastAPI, Pydantic, SQLAlchemy, migrations |
+| Persistence | SQLite/FTS5 and Expo SQLite |
+| AI | Ollama, interchangeable provider, 1–3B quantized model benchmark |
+| Search | FTS5 baseline; Sentence Transformers and FAISS only if justified |
+| Ingestion | Feedparser, Trafilatura, PDF parser after license review |
+| Audio and notification | Expo Speech and Expo Notifications |
+| Jobs | Manual worker first; APScheduler optional after approval |
+| Test | Pytest, Playwright, Maestro, real-device checks |
+| CI | GitHub Actions proposed; no workflows active |
+## Boundaries
+Feed, preferences, library, activity, import, generation, search, retrieval, quizzes, review, exports, sync and jobs are modules within one backend process. AI worker should run serially with limited context; server and model bound to trusted network or authenticated TLS connection. Device caches cards and queues local changes; private data excluded from public source repository.
+## Content flow
+```mermaid
+flowchart LR
+  Discover --> Validate --> Extract --> Dedup --> Chunk --> Generate --> Check[Schema and source validation] --> Publish --> Rank --> Feed
+  Check -->|Rejected| Quarantine
+```
+No Kubernetes, Redis, Kafka or separate microservices initially. Use deterministic baseline before introducing heavy AI systems. See LLD, database, operations and recommendation docs.
