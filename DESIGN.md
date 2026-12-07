@@ -1,0 +1,8 @@
+# Design direction (proposal)
+Editorial, calm and tactile rather than a dashboard of generic cards. Original identity, not Deepstash branding. References: Readwise Reader typography, Headway visual storytelling, Are.na collections, Duolingo progress. Proposed palette ink #141816, paper #F4F2E9, sage #B9CF9D, amber #D9A66F, mist #8F9B90; verify contrast and light variants before approval. Typography: expressive editorial headings, readable body, accessible scaling. Design tokens for spacing, typography, color, radius, motion and semantic states.
+## Navigation and screens
+Today: daily idea, swipe deck, source, save, listen, skip. Explore: topic chips, search, discovery and import. Library: collections, saved ideas, notes and downloads. Review: quiz, due flashcards, feedback. You: streaks, preferences, settings, notifications and export. Knowledge chat accessible from library with source citations.
+## Interaction
+Gestures must have button equivalents; predictable back and focus behavior; restrained transitions and haptics; honor reduced motion. Support empty, loading, error, offline, permission and success states. No decorative gradients, needless pills, excessive shadows or generic AI visual patterns. Use original or licensed illustrations with provenance.
+## Quality gate
+Before coding, approve screen flows, visual tokens, responsive wireframes and an interactive prototype. Test small and large phones, font scaling, screen reader, touch targets, keyboard, dark/light mode, offline and real-device motion. Review rendered screenshots and record evidence. No implementation has started.
