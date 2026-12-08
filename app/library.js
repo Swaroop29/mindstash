@@ -929,7 +929,7 @@ function mountBooks() {
   if (!shelf) return;
   shelf.innerHTML = '<h2>Books in lessons</h2><div class="book-grid">'+books.map(book => {
     const count = readList(book.id+"-lessons", []).length;
-    return '<button class="book-entry" data-book="'+book.id+'"><span class="book-spine" aria-hidden="true">'+html(book.cover)+'</span><span><small>'+html(book.topic)+'</small><strong>'+html(book.title)+'</strong>'+html(book.author)+'<small data-progress>'+book.lessons.length+' lessons · '+count+' completed</small></span></button>';
+    return '<button class="book-entry" data-book="'+book.id+'"><span class="book-cover"><small>'+html(book.topic)+'</small><strong>'+html(book.title)+'</strong><small>'+html(book.author)+'</small></span><small data-progress>'+book.lessons.length+' lessons · '+count+' completed</small></button>';
   }).join("")+'</div>';
   shelf.querySelectorAll("[data-book]").forEach(button => button.onclick = () => {
     const dialog = document.getElementById("book-reader");
@@ -946,7 +946,13 @@ function showBookPage(dialog, book, index) {
   if (lesson) {
     body = '<p>'+html(lesson[1])+'</p><h3>Worked example</h3><p>'+html(lesson[2])+'</p><div class="reader-take"><strong>Think it through</strong><p>'+html(lesson[3])+'</p></div><div class="reader-actions"><button class="button" data-contents>All lessons</button><button class="button primary" data-finish>'+ (index+1 === book.lessons.length ? 'Finish guide' : 'Finish &amp; continue')+'</button></div>';
   } else {
-    body = '<p>'+html(book.intro)+'</p><ol>'+book.lessons.map(([name],i)=>'<li><button class="button" data-lesson="'+i+'">'+html(name)+(done.includes(i)?' · Completed':'')+'</button></li>').join('')+'</ol><a href="'+html(book.source)+'" target="_blank" rel="noopener">Explore the author’s explanation</a>';
+    const next = book.lessons.findIndex((_,i) => !done.includes(i));
+    const action = next < 0 ? "Read again" : done.length ? "Continue reading" : "Start reading";
+    const chapters = book.lessons.map(([name],i) => {
+      const status = done.includes(i) ? '<span aria-label="Completed">✓</span>' : '<span aria-hidden="true">›</span>';
+      return '<li><button class="book-chapter" data-lesson="'+i+'"><span>'+String(i+1).padStart(2,"0")+'</span>'+html(name)+status+'</button></li>';
+    }).join("");
+    body = '<p>'+html(book.intro)+'</p><button class="button primary" data-lesson="'+Math.max(0,next)+'">'+action+'</button><ol aria-label="Lessons">'+chapters+'</ol><a href="'+html(book.source)+'" target="_blank" rel="noopener">About this book</a>';
   }
   dialog.innerHTML = '<button class="reader-close" aria-label="Close book">×</button><div class="reader-body"><small>'+ (lesson ? html(book.title)+' · Lesson '+(index+1)+' of '+book.lessons.length : 'BOOK GUIDE · '+done.length+' OF '+book.lessons.length+' COMPLETED')+'</small><h2 id="book-heading" tabindex="-1">'+html(title)+'</h2>'+body+'</div>';
   dialog.scrollTop = 0;
