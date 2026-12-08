@@ -911,40 +911,55 @@ const moneyLessons = [
    "A developer joins three support calls and hears customers describe the same confusing step in different words. She rewrites the setup screen and watches the next customer try it. The learning comes from observing the result of a decision.",
    "What small assignment would let you practise a skill and see feedback firsthand?"]
 ];
-const bookProgressKey = "rich-dad-poor-dad-lessons";
+const books = [
+  {id:"rich-dad-poor-dad", title:"Rich Dad Poor Dad", author:"Robert T. Kiyosaki", topic:"Money & work", cover:"RICH DAD", source:"https://richdad.com/faqs/", intro:"Follow five everyday decisions about pay, ownership and learning through Kiyosaki’s lens.", lessons:moneyLessons},
+  {id:"atomic-habits", title:"Atomic Habits", author:"James Clear", topic:"Psychology", cover:"ATOMIC HABITS", source:"https://jamesclear.com/atomic-habits", intro:"Why does a plan that sounds easy on Sunday disappear by Tuesday? Follow one reader as she redesigns the few minutes after breakfast.", lessons:[
+    ["Give the intention an appointment","A goal describes an outcome. A repeatable routine specifies the moment you can act. An existing event makes a useful cue because you can recognise it even when the clock changes.","Mira means to read every morning. On Tuesday breakfast runs late and her 8 a.m. alarm interrupts the dishes. She tries a different cue: when she sets down her empty cup, she opens the book. That sequence can travel with her on a weekend.","Which event in your day happens reliably even when its time changes?"],
+    ["Make the first minute easy","An activity can be appealing while its setup is exhausting. Shrinking the opening action gives you a version you can practise even on a busy day. Once started, you can choose whether to continue.","Mira’s book is in a bag in the hallway; her phone is beside her plate. Tonight she leaves the book open at breakfast. Tomorrow the entry requirement is one paragraph. Reading a whole chapter is still available on a quiet morning.","What could you arrange tonight to remove one decision tomorrow?"],
+    ["Count the action you want to repeat","A visible record gives a small action an immediate consequence. Choose a measure close to the behaviour you value. A streak can reward opening an app even when your real aim is to understand what you read.","Mira used to tick a box after opening a book. She changes the rule: after reading, she writes one sentence she could explain to a friend. On Friday her five sentences help her choose which idea deserves a second look.","If someone saw only your tracker, what would they think you were practising?"]
+  ]},
+  {id:"elements-of-computing-systems", title:"The Elements of Computing Systems", author:"Noam Nisan and Shimon Schocken", topic:"Technology", cover:"COMPUTING SYSTEMS", source:"https://www.nand2tetris.org/book", intro:"Trace a tiny decision from a circuit to a running program. Each layer gives the next one a simpler way to describe work.", lessons:[
+    ["Build a decision out of bits","A logic gate has a small promise about its output for every possible input. Connecting gates lets a circuit express a more interesting rule. A complete table of cases gives you a way to check your design before you use it as a building block.","Imagine a lamp with two switches. It should glow when exactly one switch is on. List both off, left only, right only and both on. An ordinary OR gate gets the first three cases right and the last one wrong. That last row tells you exactly what condition to exclude.","How would the four outputs change if both switches had to be on?"],
+    ["Explain what survives a clock tick","Logic alone can tell you what follows from the inputs right now. A running program also needs yesterday’s result, even if yesterday was just one clock tick ago. A register holds a value so that a later operation can use it.","A score starts at four. An adder computes five from four plus one. Until the circuit stores five, the displayed score can still be four. Separating calculation from storage explains how a counter can advance once per tick.","If a register’s write control stays off, what should happen to its stored score?"],
+    ["Translate a line into smaller promises","A line of high-level code hides several operations. A compiler expresses its meaning in simpler instructions. Lower layers carry those instructions out without needing to understand words like score or player.","Read score = score + 1 from right to left: fetch the old value, add one, and store the result where future reads expect it. A mistake in the final destination can leave the arithmetic correct and the on-screen counter frozen.","Which intermediate result would you inspect to distinguish a calculation error from a storage error?"]
+  ]}
+];
 function mountBooks() {
   const shelf = document.getElementById("book-shelf");
   if (!shelf) return;
-  const completed = readList(bookProgressKey, []);
-  shelf.innerHTML = '<h2>Books in lessons</h2><button class="book-entry"><span class="book-spine" aria-hidden="true">RICH<br>DAD<br>POOR<br>DAD</span><span><small>Money &amp; work</small><strong>Rich Dad Poor Dad</strong>Robert T. Kiyosaki<small>5 lessons · '+completed.length+' completed</small></span></button>';
-  shelf.querySelector("button").onclick = () => {
+  shelf.innerHTML = '<h2>Books in lessons</h2><div class="book-grid">'+books.map(book => {
+    const count = readList(book.id+"-lessons", []).length;
+    return '<button class="book-entry" data-book="'+book.id+'"><span class="book-spine" aria-hidden="true">'+html(book.cover)+'</span><span><small>'+html(book.topic)+'</small><strong>'+html(book.title)+'</strong>'+html(book.author)+'<small data-progress>'+book.lessons.length+' lessons · '+count+' completed</small></span></button>';
+  }).join("")+'</div>';
+  shelf.querySelectorAll("[data-book]").forEach(button => button.onclick = () => {
     const dialog = document.getElementById("book-reader");
-    showBookPage(dialog);
+    showBookPage(dialog, books.find(book => book.id === button.dataset.book));
     dialog.showModal();
-  };
+  });
 }
-function showBookPage(dialog, index) {
+function showBookPage(dialog, book, index) {
+  const bookProgressKey = book.id+"-lessons";
   const done = readList(bookProgressKey, []);
-  const lesson = moneyLessons[index];
-  const title = lesson ? lesson[0] : "Rich Dad Poor Dad";
+  const lesson = book.lessons[index];
+  const title = lesson ? lesson[0] : book.title;
   let body;
   if (lesson) {
-    body = '<p>'+html(lesson[1])+'</p><h3>Worked example</h3><p>'+html(lesson[2])+'</p><div class="reader-take"><strong>Think it through</strong><p>'+html(lesson[3])+'</p></div><div class="reader-actions"><button class="button" data-contents>All lessons</button><button class="button primary" data-finish>'+ (index+1 === moneyLessons.length ? 'Finish guide' : 'Finish &amp; continue')+'</button></div>';
+    body = '<p>'+html(lesson[1])+'</p><h3>Worked example</h3><p>'+html(lesson[2])+'</p><div class="reader-take"><strong>Think it through</strong><p>'+html(lesson[3])+'</p></div><div class="reader-actions"><button class="button" data-contents>All lessons</button><button class="button primary" data-finish>'+ (index+1 === book.lessons.length ? 'Finish guide' : 'Finish &amp; continue')+'</button></div>';
   } else {
-    body = '<p>Robert T. Kiyosaki contrasts two attitudes toward earning a living. This MindStash guide explores five ideas from the book through everyday decisions about pay, ownership and learning.</p><ol>'+moneyLessons.map(([name],i)=>'<li><button class="button" data-lesson="'+i+'">'+html(name)+(done.includes(i)?' · Completed':'')+'</button></li>').join('')+'</ol><a href="https://richdad.com/faqs/" target="_blank" rel="noopener">Explore the author’s explanation</a>';
+    body = '<p>'+html(book.intro)+'</p><ol>'+book.lessons.map(([name],i)=>'<li><button class="button" data-lesson="'+i+'">'+html(name)+(done.includes(i)?' · Completed':'')+'</button></li>').join('')+'</ol><a href="'+html(book.source)+'" target="_blank" rel="noopener">Explore the author’s explanation</a>';
   }
-  dialog.innerHTML = '<button class="reader-close" aria-label="Close book">×</button><div class="reader-body"><small>'+ (lesson ? 'Rich Dad Poor Dad · Lesson '+(index+1)+' of 5' : 'BOOK GUIDE · '+done.length+' OF 5 COMPLETED')+'</small><h2 id="book-heading" tabindex="-1">'+html(title)+'</h2>'+body+'</div>';
+  dialog.innerHTML = '<button class="reader-close" aria-label="Close book">×</button><div class="reader-body"><small>'+ (lesson ? html(book.title)+' · Lesson '+(index+1)+' of '+book.lessons.length : 'BOOK GUIDE · '+done.length+' OF '+book.lessons.length+' COMPLETED')+'</small><h2 id="book-heading" tabindex="-1">'+html(title)+'</h2>'+body+'</div>';
   dialog.scrollTop = 0;
   if (dialog.open) dialog.querySelector("h2").focus();
   dialog.querySelector(".reader-close").onclick = () => dialog.close();
-  dialog.querySelectorAll("[data-lesson]").forEach(button => button.onclick = () => showBookPage(dialog,Number(button.dataset.lesson)));
+  dialog.querySelectorAll("[data-lesson]").forEach(button => button.onclick = () => showBookPage(dialog,book,Number(button.dataset.lesson)));
   if (lesson) {
-    dialog.querySelector("[data-contents]").onclick = () => showBookPage(dialog);
+    dialog.querySelector("[data-contents]").onclick = () => showBookPage(dialog,book);
     dialog.querySelector("[data-finish]").onclick = () => {
       writeList(bookProgressKey,[...new Set([...readList(bookProgressKey,[]),index])]);
-      const progress = document.querySelector(".book-entry small:last-child");
-      if (progress) progress.textContent = "5 lessons · "+readList(bookProgressKey,[]).length+" completed";
-      showBookPage(dialog,index+1);
+      const progress = document.querySelector('[data-book="'+book.id+'"] [data-progress]');
+      if (progress) progress.textContent = book.lessons.length+" lessons · "+readList(bookProgressKey,[]).length+" completed";
+      showBookPage(dialog,book,index+1);
     };
   }
 }
