@@ -285,7 +285,7 @@ function dayKey(date = new Date()) {
 const readingDays = new Set(readList("reading-days", []));
 function recordDay() {
   const today = dayKey();
-  if (!readingDays.has(today)) { readingDays.add(today); writeList("reading-days", [...readingDays]); refreshStreakButton(); }
+  if (!readingDays.has(today)) { readingDays.add(today); writeList("reading-days", [...readingDays]); refreshStreakButton(); streakMotion(document.getElementById("streak-shortcut")); announce("Today’s reading streak earned"); }
 }
 function currentStreak() {
   const cursor = new Date();
@@ -754,14 +754,30 @@ function streakPanel() {
     const description = name+" · "+(read?"Reading recorded":"No reading recorded");
     const button = action(date.toLocaleDateString(undefined,{weekday:"short"})+" "+(read?"🔥":"○"),() => {
       detail.textContent = description;
+      streakMotion(button.querySelector(".streak-symbol"));
+      streakMotion(section.querySelector(".streak-emblem"));
       for (const item of week.querySelectorAll("button")) item.setAttribute("aria-pressed",String(item===button));
     });
+    const symbol = document.createElement("span");
+    symbol.className = "streak-symbol"; symbol.textContent = read ? "🔥" : "·";
+    const weekday = document.createElement("span"); weekday.textContent = date.toLocaleDateString(undefined,{weekday:"narrow"});
+    button.replaceChildren(symbol, weekday);
+    button.dataset.read = String(read);
+    if (!ago) button.setAttribute("aria-current","date");
     button.setAttribute("aria-label",description);button.setAttribute("aria-pressed","false");
     const item = document.createElement("li");item.append(button);week.append(item);
   }
-  section.append(title,hint,week,detail);
+  const emblem = document.createElement("span");
+  emblem.className = "streak-emblem"; emblem.setAttribute("aria-hidden","true");
+  emblem.textContent = days ? "🔥" : "🌱";
+  section.append(emblem,title,hint,week,detail);
   if (!counted) section.append(action("Read an idea",()=>openReader(cards.indexOf(activeCards()[0] || cards[0]),true)));
   return section;
+}
+function streakMotion(node) {
+  if (!node || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  node.getAnimations().forEach(animation=>animation.cancel());
+  node.animate([{transform:"scale(1)"},{transform:"translateY(-5px) rotate(-9deg) scale(1.15)",offset:.4},{transform:"scale(1)"}],{duration:390,easing:"ease-out"});
 }
 function refreshStreakButton() {
   const button = document.getElementById("streak-shortcut");
