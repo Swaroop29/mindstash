@@ -791,24 +791,24 @@ streakButton.onclick = () => {setTab("You");screen.querySelector(".streak-panel"
 refreshStreakButton();
 window.addEventListener("focus",refreshStreakButton);
 if (location.hash === "#streak") streakButton.click();
-function rememberTopic(card) {
+function rememberTopic(card, source) {
   const history = readList("recent-reading",[]).filter(entry=>entry?.key!==card.key);
-  history.unshift({key:card.key,topic:card.topic,date:dayKey()});
+  history.unshift({key:card.key,topic:card.topic,date:dayKey(),source});
   writeList("recent-reading",history.slice(0,30));
 }
 const journalFeeds = [
   {topic:"Psychology",journal:"Psychological Science",issn:"0956-7976"},
   {topic:"Technology",journal:"Communications of the ACM",issn:"0001-0782"}
 ];
-function favoriteTopics() {
-  const history = readList("recent-reading",[]).slice(0,14);
+function favoriteTopics(date) {
+  const history = readList("recent-reading",[]).filter(entry => entry && (entry.source !== "book" || entry.date < date)).slice(0,14);
   const weight = topic => history.reduce((sum,entry,i)=>sum+(entry.topic===topic ? 14-i : 0),0);
   return [...journalFeeds].filter(feed=>interests.has(feed.topic)).sort((a,b)=>weight(b.topic)-weight(a.topic));
 }
 let dailyRequest;
 async function loadDailyReading() {
   const container = document.getElementById("daily-reading"); if (!container) return;
-  const date = dayKey(), feeds = favoriteTopics();
+  const date = dayKey(), feeds = favoriteTopics(date);
   if (!feeds.length) { container.textContent = "Choose Psychology or Technology in Explore to see daily reading."; return; }
   let records = readList("journal-cache",[]);
   if (!records.some(record=>record.date===date)) {
@@ -956,7 +956,13 @@ function showBookPage(dialog, book, index) {
   if (lesson) {
     dialog.querySelector("[data-contents]").onclick = () => showBookPage(dialog,book);
     dialog.querySelector("[data-finish]").onclick = () => {
-      writeList(bookProgressKey,[...new Set([...readList(bookProgressKey,[]),index])]);
+      const completed = readList(bookProgressKey, []);
+      if (!completed.includes(index)) {
+        writeList(bookProgressKey,[...completed,index]);
+        if (journalFeeds.some(feed => feed.topic === book.topic)) {
+          rememberTopic({key:"book/"+book.id+"/"+index,topic:book.topic},"book");
+        }
+      }
       const progress = document.querySelector('[data-book="'+book.id+'"] [data-progress]');
       if (progress) progress.textContent = book.lessons.length+" lessons · "+readList(bookProgressKey,[]).length+" completed";
       showBookPage(dialog,book,index+1);
