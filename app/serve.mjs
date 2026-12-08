@@ -16,6 +16,9 @@ const routes = new Map([
   ["/assets/featured-steps.png", ["../docs/prototypes/assets/featured-steps.png", "image/png"]],
   ["/assets/idea-covers.png", ["../docs/prototypes/assets/idea-covers.png", "image/png"]]
 ]);
+routes.set("/assets/rich-dad-poor-dad.webp", ["./rich-dad-poor-dad.webp", "image/webp"]);
+routes.set("/assets/atomic-habits.webp", ["./atomic-habits.webp", "image/webp"]);
+routes.set("/assets/elements-of-computing-systems.webp", ["./elements-of-computing-systems.webp", "image/webp"]);
 const port = Number(process.env.PORT || 8766);
 http.createServer(async (req, res) => {
   if (req.url === "/api/discover/nasa") { await discover(req,res); return; }

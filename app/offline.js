@@ -1,5 +1,5 @@
-const CACHE = "mindstash-reader-v4";
-const files = ["/", "/manifest.webmanifest", "/icons/mindstash-192.png", "/icons/mindstash-512.png", "/library.js", "/vendor/pdf.min.mjs", "/vendor/pdf.worker.min.mjs", "/assets/featured-steps.png", "/assets/idea-covers.png"];
+const CACHE = "mindstash-reader-v5";
+const files = ["/", "/manifest.webmanifest", "/icons/mindstash-192.png", "/icons/mindstash-512.png", "/library.js", "/vendor/pdf.min.mjs", "/vendor/pdf.worker.min.mjs", "/assets/featured-steps.png", "/assets/idea-covers.png", "/assets/rich-dad-poor-dad.webp", "/assets/atomic-habits.webp", "/assets/elements-of-computing-systems.webp"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(files)));
 });
