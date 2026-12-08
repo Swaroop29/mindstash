@@ -954,7 +954,13 @@ function showBookPage(dialog, book, index) {
     }).join("");
     body = '<p>'+html(book.intro)+'</p><button class="button primary" data-lesson="'+Math.max(0,next)+'">'+action+'</button><ol aria-label="Lessons">'+chapters+'</ol><a href="'+html(book.source)+'" target="_blank" rel="noopener">About this book</a>';
   }
-  dialog.innerHTML = '<button class="reader-close" aria-label="Close book">×</button><div class="reader-body"><small>'+ (lesson ? html(book.title)+' · Lesson '+(index+1)+' of '+book.lessons.length : 'BOOK GUIDE · '+done.length+' OF '+book.lessons.length+' COMPLETED')+'</small><h2 id="book-heading" tabindex="-1">'+html(title)+'</h2>'+body+'</div>';
+  dialog.dataset.book = book.id;
+  const eyebrow = lesson ? html(book.title) + " · Lesson " + (index+1) + " of " + book.lessons.length : html(book.topic);
+  const heading = '<header class="book-cover book-banner"><small>'+eyebrow+'</small><h2 id="book-heading" tabindex="-1">'+html(title)+'</h2>'
+    +(lesson ? '' : '<span>'+html(book.author)+'</span>')+'</header>';
+  const segments = book.lessons.map((_,i) => '<span class="'+(done.includes(i) ? 'read' : '')+'"></span>').join('');
+  const meter = '<div class="book-meter"><small>'+done.length+' of '+book.lessons.length+' lessons completed</small><div aria-hidden="true">'+segments+'</div></div>';
+  dialog.innerHTML = '<button class="reader-close" aria-label="Close book">×</button>'+heading+'<div class="reader-body">'+meter+body+'</div>';
   dialog.scrollTop = 0;
   if (dialog.open) dialog.querySelector("h2").focus();
   dialog.querySelector(".reader-close").onclick = () => dialog.close();
