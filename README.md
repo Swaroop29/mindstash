@@ -64,3 +64,7 @@ With the local server running, use `npm test` for the library regression suite a
 Opening an idea counts one local calendar day. Tap the seedling or flame in the header to see the most recent seven days. Tap a day to hear or read its status. The streak is saved in this browser at this site address. Use the same LAN address and port on each visit.
 
 To pin the activity screen on Android, open the usual MindStash address with `#streak` at the end and choose Chrome’s home-screen shortcut action. The icon opens the streak page. Displaying the changing count directly on the Android home screen would require an installed Android app widget and a way to share the reading history with it.
+
+### Daily reading and reminders
+
+Today features Psychology and Technology shelves. New for today uses public Crossref journal metadata, ranks the two topics by recent local reading, and favors previously unshown links. A network failure can fall back to cached metadata. The four original sample ideas in these topics include longer worked examples. In You, choose a local time and export the daily reading calendar event. Import it into a calendar with alerts enabled for reminders while the browser is closed.

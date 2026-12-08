@@ -471,6 +471,9 @@
       @keyframes streak-bloom { from { opacity:0; transform:rotate(-14deg) scale(.65); } }
       @keyframes streak-rise { from { opacity:0; transform:translateY(7px); } }
     }
+    #daily-reading { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px; }
+    #daily-reading p { margin:0;padding:16px;border-left:3px solid var(--accent);background:var(--surface);color:var(--muted);font-size:.85rem; }
+    #daily-reading a { display:inline-block;margin-bottom:8px;color:var(--text);font-size:1rem;font-weight:650;text-underline-offset:3px; }
     [hidden] { display:none !important; }
   </style>
 </head>
@@ -596,7 +599,11 @@
       const explored = new Set([...seen].map(index=>cards[index].key));
       const score = card => Number(!explored.has(card.key))*2 + Number(savedTopics.has(card.topic)) - Number(disliked.has(card.key))*6;
       const ranked = [...active].sort((left,right)=>score(right)-score(left));
-      let rows = (resume ? rail("continue-reading","Continue reading","", [resume]) : "") + rail("for-you","For you","Unread ideas first, followed by favorites from your interests.",ranked);
+      let rows = '<section class="rail-section"><h2>New for today</h2><div id="daily-reading" aria-live="polite">Finding today’s reading…</div></section>';
+      for (const topic of ["Psychology","Technology"]) {
+        rows += rail("topic-"+topic.toLowerCase(),topic,"",ranked.filter(card=>card.topic===topic));
+      }
+      rows += (resume ? rail("continue-reading","Continue reading","", [resume]) : "") + rail("for-you","For you","Unread ideas first, followed by favorites from your interests.",ranked);
       rows += rail("mind-and-memory","Mind & memory","A few ways to learn and grow.",learning);
       rows += rail("different-angles","Different angles","Systems, science, and creative thinking.",perspectives);
       if (saved.size) rows += rail("saved-row","Your saved ideas","Pick up where you left off.",cards.filter(function(card){ return saved.has(cards.indexOf(card)); }));
@@ -632,7 +639,8 @@
       renderNavigation();
       screen.innerHTML = tab==="Today"?renderHome():tab==="Explore"?renderExplore():tab==="Library"?renderLibrary():tab==="Review"?renderReview():renderYou();
       if (tab==="Library") { renderGroups(); renderDocuments(); }
-      if (tab==="You") { const page = screen.querySelector(".page"); page.querySelector(".stat-grid").before(streakPanel()); page.append(themeChoice(), backupControls()); }
+      if (tab==="Today" && typeof loadDailyReading === "function") loadDailyReading();
+      if (tab==="You") { const page = screen.querySelector(".page"); page.querySelector(".stat-grid").before(streakPanel()); page.append(reminderSettings(), themeChoice(), backupControls()); }
       if (tab==="Explore") {
         document.getElementById("search").value = query;
         screen.querySelector(".page").append(suggestedTopics(),discoverPanel());
@@ -684,7 +692,7 @@
     function openReader(id,rememberFocus) {
       if (rememberFocus) { returnFocus = document.activeElement; returnIdea = id; }
       readerId = id;
-      recordDay(); writeList("last-read", [cards[id].key]); seen.add(id);
+      recordDay(); rememberTopic(cards[id]); writeList("last-read", [cards[id].key]); seen.add(id);
       storeCards("seen", seen);
       renderReader();
       if (!reader.open) reader.showModal();

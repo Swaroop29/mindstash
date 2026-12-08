@@ -1,5 +1,6 @@
 const notes = new Map(readList("notes", []).filter(pair => Array.isArray(pair) && pair.length === 2 && pair.every(value => typeof value === "string")));
 function readerExtras(card) {
+  detailedExample(card);
   const section = document.createElement("section");
   const label = document.createElement("label");
   label.htmlFor = "idea-note";
@@ -790,3 +791,99 @@ streakButton.onclick = () => {setTab("You");screen.querySelector(".streak-panel"
 refreshStreakButton();
 window.addEventListener("focus",refreshStreakButton);
 if (location.hash === "#streak") streakButton.click();
+function rememberTopic(card) {
+  const history = readList("recent-reading",[]).filter(entry=>entry?.key!==card.key);
+  history.unshift({key:card.key,topic:card.topic,date:dayKey()});
+  writeList("recent-reading",history.slice(0,30));
+}
+const journalFeeds = [
+  {topic:"Psychology",journal:"Psychological Science",issn:"0956-7976"},
+  {topic:"Technology",journal:"Communications of the ACM",issn:"0001-0782"}
+];
+function favoriteTopics() {
+  const history = readList("recent-reading",[]).slice(0,14);
+  const weight = topic => history.reduce((sum,entry,i)=>sum+(entry.topic===topic ? 14-i : 0),0);
+  return [...journalFeeds].filter(feed=>interests.has(feed.topic)).sort((a,b)=>weight(b.topic)-weight(a.topic));
+}
+let dailyRequest;
+async function loadDailyReading() {
+  const container = document.getElementById("daily-reading"); if (!container) return;
+  const date = dayKey(), feeds = favoriteTopics();
+  if (!feeds.length) { container.textContent = "Choose Psychology or Technology in Explore to see daily reading."; return; }
+  let records = readList("journal-cache",[]);
+  if (!records.some(record=>record.date===date)) {
+    if (!dailyRequest) dailyRequest = Promise.allSettled(journalFeeds.map(async feed => {
+      const endpoint = new URL("https://api.crossref.org/journals/"+feed.issn+"/works");
+      endpoint.search = new URLSearchParams({sort:"published",order:"desc",rows:"35",select:"title,DOI,published",filter:"until-pub-date:"+date});
+      const response = await fetch(endpoint,{signal:AbortSignal.timeout(10000),credentials:"omit",referrerPolicy:"no-referrer"});
+      if (!response.ok) throw Error();
+      const json = await response.json();
+      return json.message.items.filter(item=>item.title?.[0] && /^10\.\d{4,9}\//.test(item.DOI)).map(item=>({date,topic:feed.topic,title:item.title[0],doi:item.DOI}));
+    })).then(results=>{
+      const updated = results.flatMap(r=>r.status==="fulfilled"?r.value:[]);
+      if (updated.length) {
+        const merged = [...updated,...records.filter(old=>!updated.some(item=>item.topic===old.topic))];
+        writeList("journal-cache",merged); return merged;
+      }
+      return records;
+    }).finally(()=>{dailyRequest=null;});
+    records = await dailyRequest;
+  }
+  if (!container.isConnected) return;
+  container.replaceChildren();
+  const used = readList("journal-picks",[]), today = [];
+  for (const [index,feed] of feeds.entries()) {
+    const items = records.filter(r=>r.topic===feed.topic);
+    const count = index===0?2:1;
+    const chosen = [...items.filter(r=>used.some(u=>u.date===date && u.doi===r.doi)),...items.filter(r=>!used.some(u=>u.doi===r.doi)),...items];
+    for (const item of [...new Map(chosen.map(r=>[r.doi,r])).values()].slice(0,count)) {
+      const p = document.createElement("p"), link=document.createElement("a");
+      link.href="https://doi.org/"+item.doi;link.target="_blank";link.rel="noopener noreferrer";link.textContent=item.title;
+      link.onclick=()=>rememberTopic({key:item.doi,topic:item.topic});
+      p.append(link,document.createElement("br"),feed.topic+" · "+feed.journal); container.append(p);
+      today.push({date,doi:item.doi});
+    }
+  }
+  if (today.length) writeList("journal-picks",[...used.filter(u=>u.date!==date),...today].slice(-90));
+  else container.textContent="Daily journal picks need an internet connection. Your topic shelves are available below.";
+}
+function reminderSettings() {
+  const section=document.createElement("section"), h=document.createElement("h2");
+  h.textContent="Daily reading reminder";
+  const label=document.createElement("label");label.textContent="Local time ";
+  const time=document.createElement("input");time.type="time";time.value=readList("reminder-time",[])[0]||"20:00";label.append(time);
+  const hint=document.createElement("p");hint.textContent="Import the event into your calendar and keep its alert enabled to get reminded even when MindStash is closed.";
+  section.append(h,label,action("Add daily calendar reminder",()=>{
+    if (!time.value) {time.focus();return;}
+    writeList("reminder-time",[time.value]);
+    const date=new Date(), [hour,minute]=time.value.split(":").map(Number);
+    const start=new Date(date);start.setHours(hour,minute,0,0);if(start<=date)start.setDate(start.getDate()+1);
+    const local=dayKey(start).replaceAll("-","")+"T"+time.value.replace(":","")+"00";
+    const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//MindStash//Reading//EN","BEGIN:VEVENT","UID:daily-reading@mindstash.local","DTSTAMP:"+date.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,""),"DTSTART:"+local,"DURATION:PT5M","RRULE:FREQ=DAILY","SUMMARY:Read an idea in MindStash","URL:"+location.origin+location.pathname,"BEGIN:VALARM","ACTION:DISPLAY","TRIGGER:PT0M","DESCRIPTION:Read an idea in MindStash","END:VALARM","END:VEVENT","END:VCALENDAR",""];
+    const url=URL.createObjectURL(new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="mindstash-daily.ics";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }),hint);return section;
+}
+const readingExamples = {
+ "first-step":["A smaller starting point","If your goal is to read after dinner, put the book beside your plate and decide to read one paragraph. Finishing that paragraph counts even if you stop there. Tomorrow, notice whether the hard part was remembering the book, opening it, or staying with it."],
+ "defaults":["Change one choice","Put the reading app where your thumb usually lands and move a distraction one screen away. Try it for three evenings. Record which app you opened first so you can see whether the change helped."],
+ "design-for-failure":["What happens without a connection?","Imagine saving a note on a train as the network drops. Write it to local storage first, show that it was saved on the device, then retry the upload. A stable note ID lets the server recognize the same note if the first upload actually succeeded."],
+ "margin":["Leave room for the unexpected","A service that handles its average traffic comfortably can still slow down when many people arrive at once. Measure the busiest interval, test a burst, and decide what can wait. A queue helps only if it has a limit and a plan for overflow."]
+};
+function detailedExample(card) {
+  const example=readingExamples[card.key]; if (!example) return;
+  const section=document.createElement("section"),h=document.createElement("h3"),p=document.createElement("p");
+  h.textContent=example[0];p.textContent=example[1];section.append(h,p);
+  reader.querySelector(".reader-take").before(section);
+}
+loadDailyReading();
+let displayedReadingDate = dayKey();
+function checkReadingDate() {
+  const date = dayKey();
+  if (date !== displayedReadingDate && document.visibilityState === "visible") {
+    displayedReadingDate = date;
+    refreshStreakButton();
+    loadDailyReading();
+  }
+}
+document.addEventListener("visibilitychange",checkReadingDate);
+setInterval(checkReadingDate,60000);
