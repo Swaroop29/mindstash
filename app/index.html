@@ -502,6 +502,19 @@
       @keyframes book-arrive {from {opacity:.65;transform:translateY(4px);} to {opacity:1;transform:none;}}
     }
     .book-dialog p {line-height:1.65;}
+    .quick-track {display:flex;gap:5px;margin:14px 0;}
+    .quick-track span {flex:1;height:4px;overflow:hidden;border-radius:3px;background:var(--border);}
+    .quick-track span::after {content:"";display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;}
+    .quick-track .filled::after {transform:scaleX(1);}
+    @media (prefers-reduced-motion:no-preference) {
+      .quick-track span::after {transition:transform .25s ease-out;}
+      #reader[open] .reader-visual .poster-art {animation:quick-cover .75s ease-out;}
+      #reader .lesson-beat {--beat-offset:14px;}
+      #reader .lesson-beat[data-direction="back"] {--beat-offset:-14px;}
+      #reader .lesson-beat > p, #reader .practice-example[open] p {animation:quick-passage .24s ease-out;}
+      @keyframes quick-cover {from {transform:scale(1.08);} to {transform:scale(1);}}
+      @keyframes quick-passage {from {opacity:.4;transform:translateX(var(--beat-offset));} to {opacity:1;transform:none;}}
+    }
     .lesson-beat {margin:1.35rem 0;}
     .lesson-beat h3 {font-size:1rem;color:var(--muted);}
     .lesson-beat > p {font:1.2rem/1.6 Georgia,serif;max-width:52ch;}

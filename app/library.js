@@ -883,14 +883,21 @@ function mountQuickRead(card) {
   panel.className = "lesson-beat";
   reader.querySelector(".reader-copy").replaceWith(panel);
   reader.querySelector(".reader-take").remove();
-  function draw(focus) {
+  const track = document.createElement("div");
+  track.className = "quick-track";
+  track.setAttribute("aria-hidden","true");
+  labels.forEach(() => track.append(document.createElement("span")));
+  panel.before(track);
+  function draw(direction) {
+    Array.from(track.children).forEach((segment,i) => segment.classList.toggle("filled",i <= quickPage));
+    panel.dataset.direction = direction < 0 ? "back" : "forward";
     const last = quickPage === passages.length-1;
     panel.innerHTML = '<h3 tabindex="-1">'+labels[quickPage]+' · '+(quickPage+1)+'/'+passages.length+'</h3><p>'+html(passages[quickPage])+'</p>'
       +(last && scene ? '<details class="practice-example"><summary>See a worked response</summary><p>'+html(scene[1])+'</p></details>' : '')
       +'<div class="reader-actions">'+(quickPage ? '<button class="button" data-beat="-1">Back</button>' : '')
       +(last ? '' : '<button class="button primary" data-beat="1">'+labels[quickPage+1]+' →</button>')+'</div>';
-    panel.querySelectorAll("[data-beat]").forEach(button => button.onclick = () => {quickPage += Number(button.dataset.beat);draw(true);});
-    if (focus) panel.querySelector("h3").focus();
+    panel.querySelectorAll("[data-beat]").forEach(button => button.onclick = () => {const delta = Number(button.dataset.beat); quickPage += delta; draw(delta);});
+    if (direction) panel.querySelector("h3").focus();
   }
   draw(false);
   return passages;
