@@ -59,3 +59,8 @@ Open MindStash at **http://localhost:8766** on the laptop. After the first succe
 ### Desktop release checks
 
 With the local server running, use `npm test` for the library regression suite and accessibility scans. The suite uses isolated browser profiles and original test fixtures. Both themes were scanned on five destinations and the open reader at 390 px and 1280 px. A separate process-restart check verified that a saved idea opened after restarting Edge with the browser offline.
+### Reading streak on Android
+
+Opening an idea counts one local calendar day. Tap the seedling or flame in the header to see the most recent seven days. Tap a day to hear or read its status. The streak is saved in this browser at this site address. Use the same LAN address and port on each visit.
+
+To pin the activity screen on Android, open the usual MindStash address with `#streak` at the end and choose Chrome’s home-screen shortcut action. The icon opens the streak page. Displaying the changing count directly on the Android home screen would require an installed Android app widget and a way to share the reading history with it.

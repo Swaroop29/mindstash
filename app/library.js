@@ -285,7 +285,7 @@ function dayKey(date = new Date()) {
 const readingDays = new Set(readList("reading-days", []));
 function recordDay() {
   const today = dayKey();
-  if (!readingDays.has(today)) { readingDays.add(today); writeList("reading-days", [...readingDays]); }
+  if (!readingDays.has(today)) { readingDays.add(today); writeList("reading-days", [...readingDays]); refreshStreakButton(); }
 }
 function currentStreak() {
   const cursor = new Date();
@@ -735,3 +735,42 @@ function documentBackupControls() {
   };
   section.append(download,label,status);return section;
 }
+function streakPanel() {
+  const section = document.createElement("section");
+  section.className = "streak-panel";
+  const days = currentStreak();
+  const counted = readingDays.has(dayKey());
+  const title = document.createElement("h2");
+  title.textContent = days ? days+" day"+(days===1?"":"s")+" in a row" : "Start your reading streak";
+  const hint = document.createElement("p");
+  hint.textContent = counted ? "Today counts. Come back tomorrow to keep going." : "Open one idea today to "+(days?"keep your streak going.":"start your streak.");
+  const week = document.createElement("ol");
+  week.className = "streak-week";
+  const detail = document.createElement("p"); detail.setAttribute("role","status");
+  for (let ago=6; ago>=0; ago--) {
+    const date = new Date(); date.setDate(date.getDate()-ago);
+    const read = readingDays.has(dayKey(date));
+    const name = date.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"});
+    const description = name+" · "+(read?"Reading recorded":"No reading recorded");
+    const button = action(date.toLocaleDateString(undefined,{weekday:"short"})+" "+(read?"🔥":"○"),() => {
+      detail.textContent = description;
+      for (const item of week.querySelectorAll("button")) item.setAttribute("aria-pressed",String(item===button));
+    });
+    button.setAttribute("aria-label",description);button.setAttribute("aria-pressed","false");
+    const item = document.createElement("li");item.append(button);week.append(item);
+  }
+  section.append(title,hint,week,detail);
+  if (!counted) section.append(action("Read an idea",()=>openReader(cards.indexOf(activeCards()[0] || cards[0]),true)));
+  return section;
+}
+function refreshStreakButton() {
+  const button = document.getElementById("streak-shortcut");
+  const days = currentStreak();
+  button.textContent = (days?"🔥":"🌱")+" "+days;
+  button.setAttribute("aria-label","Reading streak, "+days+" days. View activity");
+}
+const streakButton = document.getElementById("streak-shortcut");
+streakButton.onclick = () => {setTab("You");screen.querySelector(".streak-panel").scrollIntoView({block:"nearest"});};
+refreshStreakButton();
+window.addEventListener("focus",refreshStreakButton);
+if (location.hash === "#streak") streakButton.click();

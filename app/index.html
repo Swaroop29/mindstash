@@ -449,6 +449,12 @@
     summary { cursor: pointer; }
     .document-tool blockquote { margin-inline: 0; border-left: 3px solid var(--accent); padding-left: 14px; }
     .page select { padding: 8px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 5px; font: inherit; }
+    .streak-shortcut { color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:22px; min-height:44px; padding:0 10px; font-weight:750; }
+    .streak-panel { margin:18px 0; padding:18px; border-left:3px solid var(--accent); background:var(--surface); max-width:700px; }
+    .streak-week { list-style:none; display:flex; flex-wrap:wrap; gap:5px; padding:0; }
+    .streak-week button { padding:6px 9px; }
+    .streak-week button[aria-pressed=true] { border-color:var(--accent); }
+    @media (prefers-reduced-motion:no-preference) { .streak-week button:active,.streak-shortcut:active { transform:scale(.94); } }
     [hidden] { display:none !important; }
   </style>
 </head>
@@ -458,6 +464,7 @@
     <button class="brand" id="brand" type="button" aria-label="MindStash home">mindstash<span>.</span></button>
     <nav class="desktop-nav" id="desktop-nav" aria-label="Primary navigation"></nav>
     <div class="header-actions">
+      <button class="streak-shortcut" id="streak-shortcut" type="button" aria-label="Reading streak">🌱</button>
       <button class="icon-button" id="search-shortcut" type="button" aria-label="Search ideas"></button>
       <button class="icon-button" id="theme" type="button" aria-label="Switch appearance"></button>
     </div>
@@ -595,7 +602,7 @@
       return '<div class="page"><div class="page-heading"><h1>Make it stick.</h1><p>One quick recall exercise from the sample collection.</p></div><div class="quiz-panel"><fieldset><legend>Which technique involves retrieving knowledge from memory?</legend><label class="quiz-option"><input type="radio" name="quiz" value="reread">Repeated rereading</label><label class="quiz-option"><input type="radio" name="quiz" value="recall">Active recall</label><label class="quiz-option"><input type="radio" name="quiz" value="highlight">Highlighting text</label></fieldset><p class="quiz-feedback" id="quiz-feedback" role="status"></p></div></div>';
     }
     function renderYou() {
-      return '<div class="page"><div class="page-heading"><h1>Your journey.</h1><p>Your reading activity on this browser.</p></div><div class="stat-grid"><div class="stat"><strong>'+currentStreak()+'</strong><span>Day reading streak</span></div><div class="stat"><strong>'+seen.size+'</strong><span>Ideas explored</span></div><div class="stat"><strong>'+saved.size+'</strong><span>Ideas saved</span></div></div><p class="prototype-note">Your saved ideas and interests are stored in this browser.</p></div>';
+      return '<div class="page"><div class="page-heading"><h1>Your journey.</h1><p>Your reading activity on this browser.</p></div><div class="stat-grid"><div class="stat"><strong>'+seen.size+'</strong><span>Ideas explored</span></div><div class="stat"><strong>'+saved.size+'</strong><span>Ideas saved</span></div></div><p class="prototype-note">Your saved ideas and interests are stored in this browser.</p></div>';
     }
     function renderNavigation() {
       const icons = ["home","compass","bookmark","review","user"];
@@ -609,7 +616,7 @@
       renderNavigation();
       screen.innerHTML = tab==="Today"?renderHome():tab==="Explore"?renderExplore():tab==="Library"?renderLibrary():tab==="Review"?renderReview():renderYou();
       if (tab==="Library") { renderGroups(); renderDocuments(); }
-      if (tab==="You") screen.querySelector(".page").append(themeChoice(), backupControls());
+      if (tab==="You") { const page = screen.querySelector(".page"); page.querySelector(".stat-grid").before(streakPanel()); page.append(themeChoice(), backupControls()); }
       if (tab==="Explore") {
         document.getElementById("search").value = query;
         screen.querySelector(".page").append(suggestedTopics(),discoverPanel());

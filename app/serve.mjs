@@ -12,6 +12,7 @@ const routes = new Map([
   ["/offline.js", ["./offline.js", "text/javascript"]],
   ["/library.js", ["./library.js", "text/javascript"]],
   ["/", ["./index.html", "text/html; charset=utf-8"]],
+  ["/mindstash-ui.html", ["./index.html", "text/html; charset=utf-8"]],
   ["/assets/featured-steps.png", ["../docs/prototypes/assets/featured-steps.png", "image/png"]],
   ["/assets/idea-covers.png", ["../docs/prototypes/assets/idea-covers.png", "image/png"]]
 ]);
