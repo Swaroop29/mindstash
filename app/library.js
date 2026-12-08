@@ -937,14 +937,39 @@ function mountBooks() {
     dialog.showModal();
   });
 }
-function showBookPage(dialog, book, index) {
+const practiceExamples = {
+  "rich-dad-poor-dad": [
+    "The loan payment still falls due. Compare that with the commute: if the job disappears, some travel costs may disappear with it. Two expenses of the same size can leave very different obligations.",
+    "Without bookings, the photographer collects nothing that month. Insurance or equipment payments may continue. Try drawing two columns: what the camera could sell for today, and what it cost or earned this month.",
+    "Mark the printer’s payment date and the date the client’s money arrives. The distance between those marks is the period the designer must finance, even if the project is profitable.",
+    "The explanations and layouts can serve another class. Individual feedback takes fresh time. Before accepting twice as many classes, the tutor could measure the hours spent on each kind of work.",
+    "One possible assignment is to observe someone using a feature you built. Ask them to think aloud, change one confusing detail, then watch a different person try it."
+  ],
+  "atomic-habits": [
+    "Try a cue you can point to: putting your breakfast cup in the sink. Even if breakfast runs late, that moment still exists. Pick one small action you could attach to it tomorrow.",
+    "If finding your place is the stumbling block, leave a bookmark at the next paragraph. Tomorrow, notice whether that changed the time between sitting down and actually reading.",
+    "A log of app opens measures visits. A notebook of one-sentence explanations leaves a trail of ideas you can recall. Look at yesterday’s entry and try explaining it without looking."
+  ],
+  "elements-of-computing-systems": [
+    "With an AND rule, both off gives 0, left only gives 0, right only gives 0, and both on gives 1. Compare the last row with the original lamp rule. A single input combination can distinguish two circuits.",
+    "The stored score stays at four. The adder can produce five at its output, but the register needs an enabled write at the clock edge to retain that result.",
+    "Inspect the value immediately after addition. If it is five but the score location still holds four after the write, follow the destination address and the write control."
+  ]
+};
+function showBookPage(dialog, book, index, step = 0) {
   const bookProgressKey = book.id+"-lessons";
   const done = readList(bookProgressKey, []);
   const lesson = book.lessons[index];
   const title = lesson ? lesson[0] : book.title;
   let body;
   if (lesson) {
-    body = '<p>'+html(lesson[1])+'</p><h3>Worked example</h3><p>'+html(lesson[2])+'</p><div class="reader-take"><strong>Think it through</strong><p>'+html(lesson[3])+'</p></div><div class="reader-actions"><button class="button" data-contents>All lessons</button><button class="button primary" data-finish>'+ (index+1 === book.lessons.length ? 'Finish guide' : 'Finish &amp; continue')+'</button></div>';
+    const labels = ["The scene","The idea","Try it"];
+    const passages = [lesson[2],lesson[1],lesson[3]];
+    const practice = step === 2 ? '<details class="practice-example"><summary>See a worked response</summary><p>'+html(practiceExamples[book.id][index])+'</p></details>' : '';
+    const forward = step < 2 ? '<button class="button primary" data-step="1">'+labels[step+1]+' →</button>'
+      : '<button class="button primary" data-finish>'+ (index+1 === book.lessons.length ? 'Finish lesson' : 'Finish &amp; continue')+'</button>';
+    body = '<section class="lesson-beat"><h3 tabindex="-1">'+labels[step]+' · '+(step+1)+'/3</h3><p>'+html(passages[step])+'</p>'+practice+'</section><div class="reader-actions"><button class="button" data-contents>All lessons</button>'
+      +(step ? '<button class="button" data-step="-1">Back</button>' : '')+forward+'</div>';
   } else {
     const next = book.lessons.findIndex((_,i) => !done.includes(i));
     const action = next < 0 ? "Read again" : done.length ? "Continue reading" : "Start reading";
@@ -962,11 +987,13 @@ function showBookPage(dialog, book, index) {
   const meter = '<div class="book-meter"><small>'+done.length+' of '+book.lessons.length+' lessons completed</small><div aria-hidden="true">'+segments+'</div></div>';
   dialog.innerHTML = '<button class="reader-close" aria-label="Close book">×</button>'+heading+'<div class="reader-body">'+meter+body+'</div>';
   dialog.scrollTop = 0;
-  if (dialog.open) dialog.querySelector("h2").focus();
+  if (dialog.open) dialog.querySelector(lesson ? ".lesson-beat h3" : "h2").focus({preventScroll:true});
   dialog.querySelector(".reader-close").onclick = () => dialog.close();
   dialog.querySelectorAll("[data-lesson]").forEach(button => button.onclick = () => showBookPage(dialog,book,Number(button.dataset.lesson)));
   if (lesson) {
     dialog.querySelector("[data-contents]").onclick = () => showBookPage(dialog,book);
+    dialog.querySelectorAll("[data-step]").forEach(button => button.onclick = () => showBookPage(dialog,book,index,step+Number(button.dataset.step)));
+    if (step < 2) return;
     dialog.querySelector("[data-finish]").onclick = () => {
       const completed = readList(bookProgressKey, []);
       if (!completed.includes(index)) {
