@@ -24,21 +24,46 @@ function readerExtras(card) {
   });
   section.append(less);
   if ("speechSynthesis" in window) {
-    const listen = document.createElement("button");
-    listen.className = "button";
-    listen.textContent = "Listen";
-    listen.onclick = () => {
-      if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
-      const voice = new SpeechSynthesisUtterance([card.title, card.body, card.take].join(". "));
-      voice.onend = () => { listen.textContent = "Listen"; };
-      voice.onerror = () => { listen.textContent = "Listen"; announce("Speech unavailable on this device"); };
-      listen.textContent = "Stop listening";
+    const parts = [card.title, card.body, card.take].flatMap(text => text.match(/[^.!?]+[.!?]*|[.!?]+/g) || []);
+    let part = 0, offset = 0, active = null, state = "idle";
+    function controls(next) {
+      state = next;
+      listen.textContent = next === "idle" ? "Listen" : "Stop listening";
+      pause.hidden = next === "idle";
+      pause.textContent = next === "paused" ? "Resume speech" : "Pause speech";
+    }
+    function cancelCurrent() {
+      active = null;
+      speechSynthesis.cancel();
+    }
+    function speakPart() {
+      if (!section.isConnected || !reader.open || part >= parts.length) { controls("idle"); return; }
+      const start = offset;
+      const voice = new SpeechSynthesisUtterance(parts[part].slice(start));
+      active = voice;
+      voice.onboundary = event => {
+        if (active === voice && event.name === "word") offset = start + event.charIndex;
+      };
+      voice.onend = () => {
+        if (active !== voice) return;
+        active = null; part++; offset = 0; speakPart();
+      };
+      voice.onerror = () => {
+        if (active !== voice) return;
+        active = null; controls("idle");
+        if (section.isConnected && reader.open) announce("Speech unavailable on this device");
+      };
       speechSynthesis.speak(voice);
-    };
-    const pause = action("Pause speech", () => {
-      if (speechSynthesis.paused) { speechSynthesis.resume(); pause.textContent = "Pause speech"; }
-      else if (speechSynthesis.speaking) { speechSynthesis.pause(); pause.textContent = "Resume speech"; }
+    }
+    const listen = action("Listen", () => {
+      if (state !== "idle") { cancelCurrent(); controls("idle"); return; }
+      part = 0; offset = 0; controls("playing"); speakPart();
     });
+    const pause = action("Pause speech", () => {
+      if (state === "playing") { cancelCurrent(); controls("paused"); }
+      else if (state === "paused") { controls("playing"); speakPart(); }
+    });
+    controls("idle");
     section.append(listen, pause);
   }
   const tools = document.createElement("details");
