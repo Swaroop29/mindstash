@@ -887,3 +887,65 @@ function checkReadingDate() {
 }
 document.addEventListener("visibilitychange",checkReadingDate);
 setInterval(checkReadingDate,60000);
+
+// Original reading guide. Each entry pairs a concept with a worked example and a question.
+const moneyLessons = [
+  ["Follow a raise through the month",
+   "Kiyosaki opens with two different views of what a paycheck can do. A higher salary can make life easier, but it tells you little about how much freedom a person has at the end of the month. Follow the money one step further and ask which commitments will claim the next paycheck.",
+   "Imagine a raise of ₹5,000 a month. A new commute costs ₹2,000 and a loan payment takes ₹3,000. The raise was real. So are the two new commitments. Losing the job would leave one of those payments running.",
+   "Which expense in that example would survive the loss of income?"],
+  ["Read a purchase in two ways",
+   "Kiyosaki uses the word asset to draw attention to cash coming in. Ordinary accounting asks a different question about ownership and value. Both views matter. An owner-occupied home can have substantial value while requiring cash every month for upkeep.",
+   "Two people own identical cameras. One takes family photos. The other earns ₹4,000 from a shoot and spends ₹1,500 on travel and editing. Both own something valuable. Only the second camera helped generate cash that month, and the photographer also contributed time.",
+   "What changes if the photographer gets no bookings next month?"],
+  ["Separate a good month from a sound business",
+   "Financial literacy starts with reading figures together. Revenue measures sales, profit takes costs into account, and cash on hand depends on when money actually moves. A single impressive number can conceal a shortfall.",
+   "A designer invoices ₹12,000 today and pays a printer ₹3,000 immediately. The client pays in six weeks. The project can earn a profit while the designer still needs enough cash to cover the printer today.",
+   "Which two dates would you want alongside the invoice amount?"],
+  ["Notice what ownership requires",
+   "The book distinguishes earning a wage from building something you own. Ownership can separate future earnings from hours already worked, but it also brings maintenance and uncertainty. The interesting question is what keeps producing value after the first sale.",
+   "A tutor sells the same original practice workbook to two classes. Preparing the second copy takes little time. Answering questions, correcting mistakes and finding the next class still take work. Those recurring costs belong in the picture.",
+   "Which parts of the tutor’s work can be reused, and which grow with every sale?"],
+  ["Look for the skill inside the job",
+   "Kiyosaki treats a job as a place to acquire capabilities as well as income. A skill becomes especially valuable when it fills a specific gap. A skilled maker who cannot explain what customers gain may learn more from a customer conversation than from another hour perfecting the product.",
+   "A developer joins three support calls and hears customers describe the same confusing step in different words. She rewrites the setup screen and watches the next customer try it. The learning comes from observing the result of a decision.",
+   "What small assignment would let you practise a skill and see feedback firsthand?"]
+];
+const bookProgressKey = "rich-dad-poor-dad-lessons";
+function mountBooks() {
+  const shelf = document.getElementById("book-shelf");
+  if (!shelf) return;
+  const completed = readList(bookProgressKey, []);
+  shelf.innerHTML = '<h2>Books in lessons</h2><button class="book-entry"><span class="book-spine" aria-hidden="true">RICH<br>DAD<br>POOR<br>DAD</span><span><small>Money &amp; work</small><strong>Rich Dad Poor Dad</strong>Robert T. Kiyosaki<small>5 lessons · '+completed.length+' completed</small></span></button>';
+  shelf.querySelector("button").onclick = () => {
+    const dialog = document.getElementById("book-reader");
+    showBookPage(dialog);
+    dialog.showModal();
+  };
+}
+function showBookPage(dialog, index) {
+  const done = readList(bookProgressKey, []);
+  const lesson = moneyLessons[index];
+  const title = lesson ? lesson[0] : "Rich Dad Poor Dad";
+  let body;
+  if (lesson) {
+    body = '<p>'+html(lesson[1])+'</p><h3>Worked example</h3><p>'+html(lesson[2])+'</p><div class="reader-take"><strong>Think it through</strong><p>'+html(lesson[3])+'</p></div><div class="reader-actions"><button class="button" data-contents>All lessons</button><button class="button primary" data-finish>'+ (index+1 === moneyLessons.length ? 'Finish guide' : 'Finish &amp; continue')+'</button></div>';
+  } else {
+    body = '<p>Robert T. Kiyosaki contrasts two attitudes toward earning a living. This MindStash guide explores five ideas from the book through everyday decisions about pay, ownership and learning.</p><ol>'+moneyLessons.map(([name],i)=>'<li><button class="button" data-lesson="'+i+'">'+html(name)+(done.includes(i)?' · Completed':'')+'</button></li>').join('')+'</ol><a href="https://richdad.com/faqs/" target="_blank" rel="noopener">Explore the author’s explanation</a>';
+  }
+  dialog.innerHTML = '<button class="reader-close" aria-label="Close book">×</button><div class="reader-body"><small>'+ (lesson ? 'Rich Dad Poor Dad · Lesson '+(index+1)+' of 5' : 'BOOK GUIDE · '+done.length+' OF 5 COMPLETED')+'</small><h2 id="book-heading" tabindex="-1">'+html(title)+'</h2>'+body+'</div>';
+  dialog.scrollTop = 0;
+  if (dialog.open) dialog.querySelector("h2").focus();
+  dialog.querySelector(".reader-close").onclick = () => dialog.close();
+  dialog.querySelectorAll("[data-lesson]").forEach(button => button.onclick = () => showBookPage(dialog,Number(button.dataset.lesson)));
+  if (lesson) {
+    dialog.querySelector("[data-contents]").onclick = () => showBookPage(dialog);
+    dialog.querySelector("[data-finish]").onclick = () => {
+      writeList(bookProgressKey,[...new Set([...readList(bookProgressKey,[]),index])]);
+      const progress = document.querySelector(".book-entry small:last-child");
+      if (progress) progress.textContent = "5 lessons · "+readList(bookProgressKey,[]).length+" completed";
+      showBookPage(dialog,index+1);
+    };
+  }
+}
+mountBooks();
