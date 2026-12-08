@@ -737,6 +737,7 @@
       readerExtras(card);
     }
     function openReader(id,rememberFocus) {
+      quickPage = 0;
       if (rememberFocus) { returnFocus = document.activeElement; returnIdea = id; }
       readerId = id;
       recordDay(); rememberTopic(cards[id]); writeList("last-read", [cards[id].key]); seen.add(id);

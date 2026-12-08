@@ -1,6 +1,6 @@
 const notes = new Map(readList("notes", []).filter(pair => Array.isArray(pair) && pair.length === 2 && pair.every(value => typeof value === "string")));
 function readerExtras(card) {
-  detailedExample(card);
+  const quickRead = mountQuickRead(card);
   const section = document.createElement("section");
   const label = document.createElement("label");
   label.htmlFor = "idea-note";
@@ -25,7 +25,7 @@ function readerExtras(card) {
   });
   section.append(less);
   if ("speechSynthesis" in window) {
-    const parts = [card.title, card.body, card.take].flatMap(text => text.match(/[^.!?]+[.!?]*|[.!?]+/g) || []);
+    const parts = [card.title, ...quickRead].flatMap(text => text.match(/[^.!?]+[.!?]*|[.!?]+/g) || []);
     let part = 0, offset = 0, active = null, state = "idle";
     function controls(next) {
       state = next;
@@ -863,17 +863,37 @@ function reminderSettings() {
     const url=URL.createObjectURL(new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="mindstash-daily.ics";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
   }),hint);return section;
 }
-const readingExamples = {
- "first-step":["A smaller starting point","If your goal is to read after dinner, put the book beside your plate and decide to read one paragraph. Finishing that paragraph counts even if you stop there. Tomorrow, notice whether the hard part was remembering the book, opening it, or staying with it."],
- "defaults":["Change one choice","Put the reading app where your thumb usually lands and move a distraction one screen away. Try it for three evenings. Record which app you opened first so you can see whether the change helped."],
- "design-for-failure":["What happens without a connection?","Imagine saving a note on a train as the network drops. Write it to local storage first, show that it was saved on the device, then retry the upload. A stable note ID lets the server recognize the same note if the first upload actually succeeded."],
- "margin":["Leave room for the unexpected","A service that handles its average traffic comfortably can still slow down when many people arrive at once. Measure the busiest interval, test a burst, and decide what can wait. A queue helps only if it has a limit and a plan for overflow."]
+// Each original scene ends with a decision the reader can revisit in practice.
+const quickScenes = {
+  "first-step":["After dinner, Isha puts a novel on the table. She wants to read a chapter, but on a tired evening even choosing where to begin feels like work. She leaves a bookmark at one paragraph and tries again tomorrow.","One paragraph after dinner gives you a clear finish line. If opening the book still feels hard, leave it open before you sit down to eat."],
+  "defaults":["Dev reaches for his phone while the kettle boils. His thumb opens the same app before he remembers the article he saved. Tonight he swaps two icons. Tomorrow the familiar movement takes him somewhere different.","Move the saved article to the first screen. Watch what you actually open the next three times you pick up the phone."],
+  "design-for-failure":["Your train enters a tunnel just as you tap Save. The screen spins. Did your note reach the server? Tapping again might make a duplicate. Closing the app might lose the only copy.","Keep the draft on the device and show its sync status. Give the note a stable ID so retrying after the tunnel updates the same note."],
+  "margin":["A café can make twenty drinks in ten minutes. It accepts twenty advance orders for nine o’clock. When two walk-ins arrive, even a perfectly ordinary morning turns into a queue.","Reserve a few slots for walk-ins. Compare the quieter minutes you create with the delays customers would otherwise experience."],
+  "recall":["Meera rereads a diagram twice. Every label looks familiar. On a blank sheet the next morning, she can draw the first arrow but cannot say what happens next. That gap tells her exactly where to look.","Sketch the diagram from memory, then check the missing arrow. Later, try again on a fresh sheet so the diagram itself cannot supply the answer."],
+  "feedback":["A room cools and its heater switches on. The rising temperature eventually switches the heater off. Now imagine the switch is stuck: the room keeps warming even though the original problem has disappeared.","Trace what is measured, what changes in response, and how that change affects the next measurement. In the room, temperature plays both the first and last role."],
+  "surprise":["Two trays of seedlings share a windowsill. One row leans toward the room instead of the window. Before turning the tray, Lina notices a mirror catching the afternoon sun.","Write a question you could investigate: does covering the mirror change the direction of new growth? Keep the odd detail that prompted the question."],
+  "questions":["A team hears that readers leave because an article is too long. One reader says she actually stopped because she lost her place. Shortening the article and adding a bookmark would solve different problems.","Ask what evidence would distinguish the explanations. Watching someone resume the same article tomorrow might tell you more than another vote about length."]
 };
-function detailedExample(card) {
-  const example=readingExamples[card.key]; if (!example) return;
-  const section=document.createElement("section"),h=document.createElement("h3"),p=document.createElement("p");
-  h.textContent=example[0];p.textContent=example[1];section.append(h,p);
-  reader.querySelector(".reader-take").before(section);
+let quickPage = 0;
+function mountQuickRead(card) {
+  const scene = quickScenes[card.key];
+  const passages = scene ? [scene[0],card.body,card.take] : [card.body,card.take];
+  const labels = scene ? ["The scene","The idea","Try it"] : ["The idea","Try it"];
+  const panel = document.createElement("section");
+  panel.className = "lesson-beat";
+  reader.querySelector(".reader-copy").replaceWith(panel);
+  reader.querySelector(".reader-take").remove();
+  function draw(focus) {
+    const last = quickPage === passages.length-1;
+    panel.innerHTML = '<h3 tabindex="-1">'+labels[quickPage]+' · '+(quickPage+1)+'/'+passages.length+'</h3><p>'+html(passages[quickPage])+'</p>'
+      +(last && scene ? '<details class="practice-example"><summary>See a worked response</summary><p>'+html(scene[1])+'</p></details>' : '')
+      +'<div class="reader-actions">'+(quickPage ? '<button class="button" data-beat="-1">Back</button>' : '')
+      +(last ? '' : '<button class="button primary" data-beat="1">'+labels[quickPage+1]+' →</button>')+'</div>';
+    panel.querySelectorAll("[data-beat]").forEach(button => button.onclick = () => {quickPage += Number(button.dataset.beat);draw(true);});
+    if (focus) panel.querySelector("h3").focus();
+  }
+  draw(false);
+  return passages;
 }
 loadDailyReading();
 let displayedReadingDate = dayKey();
