@@ -606,10 +606,13 @@ function addPassageCard(title, passage, sourceName) {
 function backupControls() {
   const panel = document.createElement("details"); panel.className = "reading-tools";
   const label = document.createElement("summary"); label.textContent = "Back up or restore";
-  const fields = ["saved","seen","topics","theme","notes","collections","reading-days","reviews","personal-cards"];
+  const coreFields = ["saved","seen","topics","theme","notes","collections","reading-days","reviews","personal-cards"];
+  const bookFields = books.map(book => book.id+"-lessons");
+  const extraFields = ["last-read","recent-reading","less-like-this","ignored-topics","reminder-time",...bookFields];
+  const fields = [...coreFields,...extraFields];
   const make = action("Download reading backup", () => {
     const state = Object.fromEntries(fields.map(key => [key,readList(key, key === "topics" ? [...interests] : [])]));
-    const url = URL.createObjectURL(new Blob([JSON.stringify({format:"mindstash-reading-v1",state})], {type:"application/json"}));
+    const url = URL.createObjectURL(new Blob([JSON.stringify({format:"mindstash-reading-v2",state})], {type:"application/json"}));
     const link = document.createElement("a"); link.download = "mindstash-reading-backup.json"; link.href = url; link.click();
     setTimeout(() => URL.revokeObjectURL(url),1000);
   });
@@ -622,17 +625,24 @@ function backupControls() {
       if (file.size > 6000000) throw Error();
       const backup = JSON.parse(await file.text());
       const state = backup.state;
-      if (backup.format !== "mindstash-reading-v1" || !state || !fields.every(key => Array.isArray(state[key]))) throw Error();
+      if (!["mindstash-reading-v1","mindstash-reading-v2"].includes(backup.format) || !state) throw Error();
+      const restoreFields = backup.format === "mindstash-reading-v1" ? coreFields : fields;
+      if (!restoreFields.every(key => Array.isArray(state[key]))) throw Error();
       const strings = list => list.every(x => typeof x === "string");
       if (!["saved","seen","topics","theme","reading-days"].every(key=>strings(state[key])) ||
           !state.notes.every(x=>Array.isArray(x)&&x.length===2&&strings(x)) ||
           !state.collections.every(x=>Array.isArray(x)&&typeof x[0]==="string"&&Array.isArray(x[1])&&strings(x[1])) ||
           !state.reviews.every(x=>Array.isArray(x)&&typeof x[0]==="string"&&typeof x[1]?.due==="string"&&Number.isInteger(x[1].interval)) ||
           !state["personal-cards"].every(x=>x && typeof x.key==="string" && x.key.startsWith("personal-") && ["title","topic","body","source","take"].every(k=>typeof x[k]==="string") && Number.isInteger(x.art)&&x.art>=0&&x.art<=7)) throw Error();
+      if (backup.format === "mindstash-reading-v2") {
+        if (!["last-read","less-like-this","ignored-topics","reminder-time"].every(key=>strings(state[key])) ||
+            !state["recent-reading"].every(entry=>entry && ["key","topic","date"].every(key=>typeof entry[key]==="string")) ||
+            !books.every(book=>state[book.id+"-lessons"].every(i=>Number.isInteger(i)&&i>=0&&i<book.lessons.length))) throw Error();
+      }
       if (!confirm("Replace your current reading progress, notes and ideas with this backup?")) return;
       const previous = new Map();
       try {
-        for (const key of fields) {
+        for (const key of restoreFields) {
           const name = "mindstash.v1."+key; previous.set(name,localStorage.getItem(name));
           localStorage.setItem(name,JSON.stringify(state[key]));
         }
