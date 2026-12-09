@@ -1,24 +1,24 @@
 # Development tracker
-Desktop implementation is active. Checked desktop features have exercised acceptance paths. Phone release checks are tracked separately.
-- [ ] F01 Personalised knowledge feed
-- [ ] F02 Swipeable idea cards
+Current status covers the Android/web release and its local companion. The dated release evidence below supersedes earlier progress entries.
+- [x] F01 Personalised knowledge feed
+- [x] F02 Swipeable idea cards
 - [x] F03 Topic selection
-- [ ] F04 Bookmarks and collections
-- [ ] F05 Search
-- [ ] F06 Dark mode
-- [ ] F07 Reading streaks and statistics
+- [x] F04 Bookmarks and collections
+- [x] F05 Search
+- [x] F06 Dark mode
+- [x] F07 Reading streaks and statistics
 - [x] F08 Offline reading
 - [x] F09 Automatic article discovery
-- [ ] F10 Article and book summarisation
-- [ ] F11 Personalised recommendations
-- [ ] F12 Daily knowledge generation
-- [ ] F13 Text-to-speech
-- [ ] F14 AI-generated quizzes
-- [ ] F15 Spaced repetition
-- [ ] F16 Chat with knowledge library
-- [ ] F17 Import PDFs and articles
-- [ ] F18 Daily learning notifications (opt-in)
-- [ ] F19 Automatic topic discovery
+- [x] F10 Article and book summarisation
+- [x] F11 Personalised recommendations
+- [x] F12 Daily knowledge generation
+- [x] F13 Text-to-speech
+- [x] F14 AI-generated quizzes
+- [x] F15 Spaced repetition
+- [x] F16 Chat with knowledge library
+- [x] F17 Import PDFs and articles
+- [x] F18 Daily learning notifications (opt-in)
+- [x] F19 Automatic topic discovery
 - [x] F20 Export knowledge and notes
 ## Preparation
 - [x] Repository created by owner
@@ -38,7 +38,7 @@ Desktop implementation is active. Checked desktop features have exercised accept
 - [x] Initial local hardware benchmark completed on three short fixtures. See [latency, memory measurements and limits](../docs/startup-and-costs.md).
 - [x] Desktop application implementation started
 - [x] Desktop regression suite executed
-- [ ] New build verified on a physical phone
+- [x] New build verified on a physical phone
 Scheduler activation is not approved; see operations proposal. GitHub Markdown checkboxes are durable progress records when edited/committed, not automatically updated from chat.
 Phase 0 evidence and limits are in the [execution record](../research/deepstash/phase-0-execution-2026-12-07.md). The remaining checks are listed above.
 
@@ -83,3 +83,13 @@ P2 discovery also accepts user-entered browser-readable HTTPS RSS and Atom feeds
 P3 manual batch verification generated 10 ideas from ten original local text fixtures in 77 seconds. Each stored idea pointed to its fixture and contained verbatim evidence. Book lessons now expose the same listen, pause, resume and stop controls as short reads. A simulated speech engine verified book control transitions; audibility depends on the device voice.
 
 P6 now also has an on-device SQLite reading checkpoint using the official SQLite WASM package and the origin-private filesystem. A fresh worker restored notes from the persisted checkpoint after offline reload in Edge. The daily reader remains backed by browser storage. The two-profile sync suite additionally verifies collection names containing punctuation, FSRS dates and book completion.
+
+## Android/web release acceptance · 2026-12-09
+
+The public reader is available at [MindStash](https://swaroop29.github.io/mindstash/). The static branch contains an explicit manifest of source-controlled app assets and dependency licenses. Private documents, model prompts, device identifiers, pairing codes and SQLite vaults stay outside Git. Publication is manual.
+
+- **Physical device** — OnePlus Android Chrome, 360 CSS px. Tested a horizontal touch swipe, on-device theme persistence, note save, topic search, book progression, tab-scoped offline reload and FSRS rating. The shelf was also inspected in a screenshot. The public URL was opened on the phone and reloaded offline with all 50 standalone ideas and all three books. Network failure was applied to the test tab; the phone's radios stayed available.
+- **Performance** — Three cached Android reloads with 50 built-in and 1,000 fixture cards took 253, 236 and 188 ms to DOM ready. The final fixture was searchable offline. These measurements describe this phone and fixture, rather than a general performance guarantee.
+- **Learning** — A real qwen3:8b library conversation cited the worksheet passage containing the answer. An unsupported follow-up returned no supporting passage. Desktop tests verified source attribution, FSRS dates, quiz evidence, next-day recommendations and opt-in daily calendar-file contents. The owner previously confirmed audible short-read playback and pause/resume. Calendar delivery after import depends on device settings.
+- **Offline and sync** — A device SQLite checkpoint restored notes on the phone. Edge and the OnePlus exchanged data through an isolated paired vault. The test exercised independent offline edits, explicit conflict choice, deletion, opt-out followed by opt-in, source file bytes and a personal idea with its saved state. This connection used USB forwarding to localhost; public Pages has no private sync server.
+- **Regression** — Run `npm test` against the local server, `node tests/android.cjs` with the dedicated forwarded phone port, or set `PHONE_CDP_PORT` when running the sync suite to use the phone as its second device. Reduced-motion accessibility scans exercise all five destinations, the reader, the book overview and book practice in both themes. The production npm audit reported zero known dependency vulnerabilities at release.

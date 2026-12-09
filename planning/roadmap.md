@@ -1,5 +1,22 @@
 # Implementation roadmap
-Eight-week planning illustration, not a commitment. Phases may overlap; no work claimed complete unless verified.
+## Android and web release · 9 December 2026
+
+[Open the public reader](https://swaroop29.github.io/mindstash/). The public release runs independently of the laptop. The local Node companion supplies private model inference and paired synchronization.
+
+| Gate | Verified outcome |
+|---|---|
+| P0 · Research and design | Owner approved the design and public-research scope. REA passed its benign diagnostic. APK analysis was deferred by the owner. |
+| P1 · Core | 50 original standalone lessons, three book guides, topic shelves, theme persistence, saves, collections, search and reading statistics. Tested on the OnePlus and in Edge. |
+| P2 · Content | PDF, text, pasted articles, browser-readable HTTPS URLs, RSS and Atom. Tested malformed sources, retry, byte-level duplicate detection, import history and source attribution. |
+| P3 · Generation | Local Ollama produced ten ideas with exact supporting text in a 77-second manual batch. Longer-fixture generation, abstention and memory measurements are in the hardware record. Short reads and book lessons have playback controls. |
+| P4 · Personalization | Feedback, interests, stable ranking, topic diversity, discovery and next-day recommendations. Deterministic tests cover repeated lesson completions, date rollover and dismissed ideas. |
+| P5 · Learning tools | Source-backed quizzes, passage-cited library conversations with follow-ups, daily FSRS review and opt-in calendar reminders. Reviews work offline. |
+| P6 · Offline and export | Device SQLite reading checkpoints, private SQLite paired sync, file backups and three export formats. Tested offline changes on Android, conflict resolution against Edge, retry, opt-in source transfer and deletion. |
+| P7 · Release | Public HTTPS reader deployed. Android offline startup with 1,050 ideas reached DOM ready in 188–253 ms across three runs. Desktop, accessibility, ingestion, learning and sync test commands are recorded in the tracker. |
+
+The shipped client is an installable web app. Browser storage and IndexedDB are its live stores; SQLite provides device checkpoints and the companion sync store. Public hosting serves the reader and original catalog. The private companion runs on the owner's laptop. Calendar delivery is managed by the calendar app after import.
+
+## Original planning illustration
 ```mermaid
 gantt
  title Illustrative development sequence
@@ -28,4 +45,3 @@ Dates are illustrative placeholders solely to render the Gantt, not scheduled da
 | P5 | Quiz, FSRS, RAG chat, opt-in notification design | evidence citations and review tests |
 | P6 | Offline SQLite, sync, export | airplane/reconnect/conflict tests |
 | P7 | Security, accessibility, performance, backups, release | acceptance evidence for all features |
-Proposed repository after implementation: apps/mobile, apps/web (only if necessary), backend/app/api, core, models, repositories, services, workers, ai/providers, ai/prompts, ai/retrieval; backend/tests, migrations; scripts, data (ignored), .github/workflows. Current repository is documentation only.

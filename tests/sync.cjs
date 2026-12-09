@@ -68,6 +68,13 @@ async function run() {
     assert.equal(await b.evaluate(async()=>(await documentOperation("readonly",s=>s.getAll()))[0].file.text()),"Offline source fixture");
     await b.evaluate(()=>documentOperation("readwrite",s=>s.clear()));await sync(b);await sync(a);
     assert.equal(await a.evaluate(async()=>(await documentOperation("readonly",s=>s.getAll())).length),0);
+    await a.evaluate(()=>addPassageCard("Library fixture","Five seedlings opened this week.","Garden log"));
+    await sync(a);
+    await Promise.all([b.waitForEvent("domcontentloaded"),b.getByRole("button",{name:"Sync now"}).click()]);
+    await b.waitForFunction(()=>readList("personal-cards",[]).some(card=>card.title==="Library fixture"));
+    const imported=await b.evaluate(()=>readList("personal-cards",[]).find(card=>card.title==="Library fixture"));
+    assert.equal(imported.body,"Five seedlings opened this week.");
+    assert.ok(await b.evaluate(key=>readList("saved",[]).includes(key),imported.key));
     const rejected = await fetch("http://localhost:18766/api/sync",{method:"POST",headers:{Origin:"https://example.invalid","Content-Type":"application/json"},body:"{}"});
     assert.equal(rejected.status,403);
     console.log("Passed two-profile SQLite sync, offline edits, conflict resolution, deletion, retry and origin check.");
