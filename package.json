@@ -8,7 +8,8 @@
     "test:accessibility": "node tests/accessibility.cjs",
     "test:sync": "node tests/sync.cjs",
     "test": "npm run test:desktop && npm run test:accessibility && npm run test:sync",
-    "build:reader": "node scripts/build-reader.mjs"
+    "build:reader": "node scripts/build-reader.mjs",
+    "publish:reader": "node scripts/publish-reader.mjs"
   },
   "dependencies": {
     "pdfjs-dist": "6.5.438",

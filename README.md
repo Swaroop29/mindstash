@@ -80,3 +80,5 @@ Sync is manual. It covers notes, bookmarks, collections and review dates for bui
 Use Node 24 or newer. Run `npm ci --ignore-scripts --omit=optional` followed by `npm run build:reader`. The output in `dist/mindstash` is a static web app that can live in a subdirectory on an HTTPS static host. It contains public app assets and dependency licenses. The build copies an explicit list of files, so local documents, pairing codes, SQLite databases and reading state are excluded.
 
 After the first successful online load, the service worker caches the reader, books, PDF reader and review scheduler. Saved content stays in that browser profile. The static build supports reading without the laptop. Local Ollama, NASA feed proxy and paired SQLite sync require the Node server.
+
+To publish a reviewed reader update, run `npm run publish:reader`. The command builds the public assets and fast-forwards the gh-pages branch. The Pages site uses the root of that branch. This is an explicit release command with no scheduled runs.

@@ -20,3 +20,4 @@ for (const [target,source] of Object.entries(files)) {
 const html=(await readFile(resolve(root,"app/index.html"),"utf8")).replace("<html ",'<html data-static ');
 await writeFile(resolve(output,"index.html"),html);
 console.log("Static reader built at "+output);
+export const publishedFiles = ["index.html", ...Object.keys(files)];
