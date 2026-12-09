@@ -1130,3 +1130,100 @@ function showBookPage(dialog, book, index, step = 0) {
   }
 }
 mountBooks();
+function readingSyncControls() {
+  const section=document.createElement("details"); section.className="reading-tools";
+  const heading=document.createElement("summary"); heading.textContent="Sync notes and saved ideas"; section.append(heading);
+  const status=document.createElement("p"); status.setAttribute("role","status");
+  if (!["localhost","127.0.0.1"].includes(location.hostname)) {
+    status.textContent="Open MindStash through a private localhost connection to sync. Reading backups are available on this device.";
+    section.append(status); return section;
+  }
+  const keyField=document.createElement("input"); keyField.type="password"; keyField.autocomplete="off"; keyField.maxLength=64;
+  keyField.className="search-field"; keyField.setAttribute("aria-label","Private pairing code");
+  keyField.value=readList("sync-key",[])[0] || "";
+  const help=document.createElement("p"); help.textContent="Use the same private pairing code on both devices. Sync includes notes and saves for built-in ideas. Imported ideas and documents use the backup controls.";
+  const conflicts=document.createElement("div");
+  const call=async request=>{
+    const response=await fetch("/api/sync",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request),signal:AbortSignal.timeout(15000)});
+    const result=await response.json();
+    if (!response.ok) throw Error(result.error || "Could not sync.");
+    return result;
+  };
+  const known=new Map(cards.filter(card=>!card.key.startsWith("personal-")).map(card=>[card.key,card]));
+  function snapshot() {
+    const entries=[];
+    for(const key of readList("saved",[])) if(known.has(key)) entries.push(["saved/"+key,"1"]);
+    for(const [key,note] of readList("notes",[])) if(known.has(key)) entries.push(["note/"+key,note]);
+    return Object.fromEntries(entries);
+  }
+  const create=action("Create pairing code",async()=>{
+    create.disabled=true;
+    try {
+      const result=await call({create:true}); keyField.value=result.key; keyField.type="text"; reveal.textContent="Hide code";
+      status.textContent="Copy this private code to your other device, then sync.";
+    } catch(error){status.textContent=error.message;} finally{create.disabled=false;}
+  });
+  const reveal=action("Show code",()=>{
+    keyField.type=keyField.type==="password"?"text":"password"; reveal.textContent=keyField.type==="password"?"Show code":"Hide code";
+  });
+  let resolutions=new Map();
+  const sync=action("Sync now",async()=>{
+    const key=keyField.value.trim();
+    if (!/^[a-f0-9]{64}$/.test(key)){status.textContent="Create or enter a pairing code first.";return;}
+    sync.disabled=true; conflicts.replaceChildren();
+    try {
+      const remote=await call({key}), local=snapshot();
+      const previous=readList("sync-base",[]), base=previous[0]===key ? previous[1] || {} : {};
+      const merged={...remote.state};
+      for(const id of new Set([...Object.keys(base),...Object.keys(local),...Object.keys(remote.state)])){
+        const prefix=id.startsWith("note/")?"note/":id.startsWith("saved/")?"saved/":"";
+        if (!prefix || !known.has(id.slice(prefix.length))) continue;
+        const a=local[id], b=remote.state[id], old=base[id];
+        let value;
+        if (a===b || b===old) value=a;
+        else if (a===old) value=b;
+        else {
+          const signature=JSON.stringify([key,id,a,b]), answer=resolutions.get(signature);
+          if (!answer) {
+            const field=document.createElement("fieldset"), legend=document.createElement("legend");
+            legend.textContent=known.get(id.slice(prefix.length)).title;
+            field.append(legend);
+            for(const [label,side,content] of [["This device","local",a],["Synced copy","remote",b]]) {
+              const line=document.createElement("label"), radio=document.createElement("input");
+              radio.type="radio";radio.name=id;radio.onchange=()=>resolutions.set(signature,side);
+              line.append(radio,document.createTextNode(label+" · "+(content ?? "Removed")));field.append(line);
+            }
+            conflicts.append(field);continue;
+          }
+          value=answer==="local"?a:b;
+        }
+        if (value===undefined) delete merged[id]; else merged[id]=value;
+      }
+      if(conflicts.childElementCount){status.textContent="Choose the version to keep for each conflict, then sync again.";return;}
+      await call({key,revision:remote.revision,state:merged});
+      if(JSON.stringify(snapshot())!==JSON.stringify(local)) throw Error("This device changed during sync. Retry to merge.");
+      const savedKeys=readList("saved",[]).filter(k=>!known.has(k)), notePairs=readList("notes",[]).filter(([k])=>!known.has(k));
+      for(const [id,value] of Object.entries(merged)){
+        if(id.startsWith("saved/") && known.has(id.slice(6)) && value==="1") savedKeys.push(id.slice(6));
+        if(id.startsWith("note/") && known.has(id.slice(5))) notePairs.push([id.slice(5),value]);
+      }
+      const changes = {saved:savedKeys,notes:notePairs,"sync-key":[key],"sync-base":[key,merged]};
+      const previousValues = new Map();
+      try {
+        for (const [field,value] of Object.entries(changes)) {
+          const name = "mindstash.v1."+field;
+          previousValues.set(name,localStorage.getItem(name));
+          localStorage.setItem(name,JSON.stringify(value));
+        }
+      } catch (error) {
+        for (const name of previousValues.keys()) localStorage.removeItem(name);
+        for (const [name,value] of previousValues) if (value!==null) localStorage.setItem(name,value);
+        throw error;
+      }
+      notes.clear();notePairs.forEach(([k,v])=>notes.set(k,v));
+      saved.clear();restoreCards("saved").forEach(i=>saved.add(i));
+      resolutions.clear();keyField.type="password";reveal.textContent="Show code";status.textContent="Notes and saved ideas synced.";
+    } catch(error){status.textContent=error.message || "Could not sync. Retry when connected.";} finally{sync.disabled=false;}
+  });
+  section.append(help,keyField,reveal,create,sync,conflicts,status);return section;
+}

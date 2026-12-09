@@ -68,3 +68,9 @@ To pin the activity screen on Android, open the usual MindStash address with `#s
 ### Daily reading and reminders
 
 Today features Psychology and Technology shelves. New for today uses public Crossref journal metadata, ranks the two topics by recent local reading, and favors previously unshown links. A network failure can fall back to cached metadata. The four original sample ideas in these topics include longer worked examples. In You, choose a local time and export the daily reading calendar event. Import it into a calendar with alerts enabled for reminders while the browser is closed.
+
+## Private reading sync
+
+On the laptop open You → Sync notes and saved ideas, create a private pairing code and select Sync now. Enter the same code on the other browser profile using the same server. The endpoint accepts same-origin localhost requests through a loopback connection. An authorized Android device can reach that origin using Android platform-tools with `adb reverse tcp:8766 tcp:8766` and opening http://localhost:8766 on the phone. The existing Wi-Fi address uses a separate browser profile for site storage; export its reading backup before switching origins.
+
+Sync is manual. It covers notes and bookmarks on built-in ideas. Concurrent changes to the same note require choosing which version to keep. Offline edits can be synced after reconnecting. The server stores private vaults in SQLite under the user's .mindstash directory, outside the checkout. Treat the pairing code as a secret. Use the document and reading backups for the rest of the library. Run `npm run test:sync` to exercise the two-profile flow using a disposable database.

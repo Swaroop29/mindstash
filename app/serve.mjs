@@ -1,3 +1,4 @@
+import { syncReading } from "./sync.mjs";
 import { discover } from "./discover.mjs";
 import { answerFromDocument } from "./answer.mjs";
 import http from "node:http";
@@ -22,6 +23,7 @@ routes.set("/assets/atomic-habits.webp", ["./atomic-habits.webp", "image/webp"])
 routes.set("/assets/elements-of-computing-systems.webp", ["./elements-of-computing-systems.webp", "image/webp"]);
 const port = Number(process.env.PORT || 8766);
 http.createServer(async (req, res) => {
+  if (req.url === "/api/sync") { try { await syncReading(req,res,port); } catch { res.destroy(); } return; }
   if (req.url === "/api/discover/nasa") { await discover(req,res); return; }
   if (req.url === "/api/answer") { try { await answerFromDocument(req,res,port); } catch { res.destroy(); } return; }
   const route = routes.get(req.url.split("?")[0]);

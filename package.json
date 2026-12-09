@@ -6,7 +6,8 @@
     "start": "node app/serve.mjs",
     "test:desktop": "node tests/desktop.cjs",
     "test:accessibility": "node tests/accessibility.cjs",
-    "test": "npm run test:desktop && npm run test:accessibility"
+    "test:sync": "node tests/sync.cjs",
+    "test": "npm run test:desktop && npm run test:accessibility && npm run test:sync"
   },
   "dependencies": {
     "pdfjs-dist": "6.5.438",

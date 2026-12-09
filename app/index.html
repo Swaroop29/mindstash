@@ -1235,7 +1235,7 @@
       if (tab==="Library") { renderGroups(); renderDocuments(); }
       if (tab==="Today" && typeof mountBooks === "function") mountBooks();
       if (tab==="Today" && typeof loadDailyReading === "function") loadDailyReading();
-      if (tab==="You") { const page = screen.querySelector(".page"); page.querySelector(".stat-grid").before(streakPanel()); page.append(reminderSettings(), themeChoice(), backupControls()); }
+      if (tab==="You") { const page = screen.querySelector(".page"); page.querySelector(".stat-grid").before(streakPanel()); page.append(reminderSettings(), themeChoice(), backupControls(), readingSyncControls()); }
       if (tab==="Explore") {
         document.getElementById("search").value = query;
         screen.querySelector(".page").append(suggestedTopics(),discoverPanel());

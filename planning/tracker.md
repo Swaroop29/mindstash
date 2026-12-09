@@ -71,3 +71,7 @@ P4 now caps consecutive topics at two in For you when other eligible topics rema
 ## Backup compatibility · 2026-12-09
 
 The v2 reading backup includes completed book lessons, recent reading, personalization feedback, last-read position and reminder time. V1 restores apply only their original fields. The desktop import/export and accessibility regression suites passed after the change. Document bytes remain in their separate backup.
+
+## Sync implementation slice
+
+Manual paired sync stores built-in idea bookmarks and notes in a private SQLite vault outside Git. The client compares local and remote values against its last successful baseline. Concurrent note changes require an explicit choice. SQLite revision checks reject stale writes; equal retries are idempotent. Deletes propagate to devices with a baseline. Edge tests covered two isolated profiles, offline changes and reconnect, a conflicting note, deletion, retry, and foreign-origin rejection. Complete library sync, device-local SQLite and physical-phone tests remain open.
