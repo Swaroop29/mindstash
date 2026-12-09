@@ -193,6 +193,33 @@ async function documentOperation(mode, perform) {
     });
   } finally { db.close(); }
 }
+// Compare bytes before treating a fingerprint match as a duplicate. This also
+// recognises documents saved by older builds under timestamp-based keys.
+async function importDocument(doc) {
+  const bytes = new Uint8Array(await doc.file.arrayBuffer());
+  let hash = 2166136261;
+  for (const byte of bytes) hash = Math.imul(hash ^ byte,16777619);
+  const base = "import:"+bytes.length+":"+(hash >>> 0).toString(16);
+  const existing = await documentOperation("readonly",store => store.getAll());
+  async function matches(other) {
+    if (!other || other.linkOnly || other.pdf !== doc.pdf || other.file.size !== bytes.length ||
+        (other.sourceUrl || "") !== (doc.sourceUrl || "")) return false;
+    const previous = new Uint8Array(await other.file.arrayBuffer());
+    return bytes.every((byte,i) => byte === previous[i]);
+  }
+  for (const other of existing) if (await matches(other)) return false;
+  for (let suffix = 0; ; suffix++) {
+    const id = suffix ? base+"-"+suffix : base;
+    try {
+      await documentOperation("readwrite",store => store.add({...doc,id}));
+      return true;
+    } catch (error) {
+      const other = await documentOperation("readonly",store => store.get(id));
+      if (!other) throw error;
+      if (await matches(other)) return false;
+    }
+  }
+}
 async function showDocument(doc) {
   const dialog = document.createElement("dialog");
   dialog.className = "reader";
@@ -237,7 +264,7 @@ async function renderDocuments() {
   const title = document.createElement("h2"); title.textContent = "My documents";
   const label = document.createElement("label"); label.textContent = "Import a PDF, Markdown or text file (up to 10 MB)";
   const input = document.createElement("input"); input.type = "file"; input.accept = ".pdf,.md,.txt";
-  label.className = "document-import"; label.append(input); section.append(title, label, pasteArticle()); screen.querySelector(".page").append(section);
+  label.className = "document-import"; label.append(input); section.append(title, label, pasteArticle(), importArticleUrl()); screen.querySelector(".page").append(section);
   input.onchange = async () => {
     const file = input.files[0];
     if (!file) return;
@@ -247,15 +274,16 @@ async function renderDocuments() {
       input.value = ""; announce("Choose a valid PDF, Markdown or text file up to 10 MB"); return;
     }
     try {
-      const id = [file.name,file.size,file.lastModified].join("|");
+      input.disabled = true;
+      announce("Importing document…");
       let pages = [];
       if (pdf) {
         input.disabled = true;
         try { pages = await extractPdf(file); } catch { /* Keep the original available in the reader. */ }
       }
-      await documentOperation("readwrite", store => store.put({id,name:file.name,file,pdf,pages}));
-      if (section.isConnected) renderScreen(); announce(pdf && !pages.length ? "PDF saved. Searchable text unavailable." : "Document imported");
-    } catch { announce("Could not save document. Check browser storage."); }
+      const added = await importDocument({name:file.name,file,pdf,pages});
+      if (section.isConnected) renderScreen(); announce(!added ? "This document is already in your library." : pdf && !pages.length ? "PDF saved. Searchable text unavailable." : "Document imported");
+    } catch { input.disabled = false; input.value = ""; announce("Could not save document. Check browser storage."); }
   };
   try {
     const docs = await documentOperation("readonly", store => store.getAll());
@@ -456,6 +484,59 @@ function librarySearch(docs) {
   panel.append(heading,input,search,results);
   return panel;
 }
+function importArticleUrl() {
+  const details = document.createElement("details"), summary = document.createElement("summary");
+  summary.textContent = "Import article from URL";
+  details.className = "reading-tools";
+  const input = document.createElement("input");
+  input.type = "url"; input.className = "search-field"; input.placeholder = "https://…";
+  input.setAttribute("aria-label","Public article URL");
+  const status = document.createElement("p"); status.setAttribute("role","status");
+  const submit = action("Import article", async () => {
+    let url;
+    try {
+      url = new URL(input.value.trim());
+      if (url.protocol !== "https:" || url.username || url.password) throw Error();
+      url.hash = "";
+    } catch {status.textContent = "Enter an HTTPS article URL without login details.";input.focus();return;}
+    submit.disabled = true;
+    const abort = new AbortController(), timer = setTimeout(()=>abort.abort(),15000);
+    try {
+      status.textContent = "Downloading article…";
+      const response = await fetch(url,{credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:abort.signal});
+      if (!response.ok || !response.body) throw Error("This source could not be downloaded.");
+      const type = response.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase();
+      if (!["text/html","text/plain","text/markdown"].includes(type)) throw Error("Choose an HTML, plain text or Markdown article.");
+      const stream = response.body.getReader(), chunks = [];
+      let length = 0;
+      while (true) {
+        const {done,value} = await stream.read(); if (done) break;
+        length += value.length;
+        if (length > 1000000) {abort.abort();throw Error("Choose an article smaller than 1 MB.");}
+        chunks.push(value);
+      }
+      let text = await new Blob(chunks).text(), title = url.pathname.split("/").filter(Boolean).at(-1) || url.hostname;
+      if (type === "text/html") {
+        // Template content stays inert, including images and embedded frames.
+        const template = document.createElement("template"); template.innerHTML = text;
+        const root = template.content;
+        title = root.querySelector("h1")?.textContent.trim() || root.querySelector("title")?.textContent.trim() || title;
+        root.querySelectorAll("script,style,nav,footer,header,noscript,form,iframe,template,svg").forEach(el=>el.remove());
+        const article = root.querySelector("article,main") || root;
+        text = [...article.querySelectorAll("p,h2,h3,li,blockquote")].filter(el=>!el.querySelector("p,li,blockquote")).map(el=>el.textContent.trim()).filter(Boolean).join("\n\n");
+      }
+      if (!text.trim()) throw Error("No readable article text was found.");
+      title = title.slice(0,180);
+      const file = new File([text.trim()+"\n\nSource: "+url.href],title,{type:"text/plain"});
+      const added = await importDocument({name:title,file,pdf:false,sourceUrl:url.href});
+      if (details.isConnected) renderScreen();
+      announce(added ? "Article imported from "+url.hostname : "This article is already in your library.");
+    } catch (error) {
+      status.textContent = error.name === "TypeError" ? "The source is offline or restricts browser imports. You can paste an authorized passage under Add article text." : error.name === "AbortError" ? "Download timed out. Try again." : error.message;
+    } finally {clearTimeout(timer); submit.disabled = false;}
+  });
+  details.append(summary,input,submit,status); return details;
+}
 function pasteArticle() {
   const details = document.createElement("details");
   const summary = document.createElement("summary"); summary.textContent = "Add article text";
@@ -474,9 +555,8 @@ function pasteArticle() {
     const file = new File([text],title,{type:"text/plain"});
     submit.disabled = true;
     try {
-      const id = "article:"+Date.now()+":"+Math.random().toString(36).slice(2);
-      await documentOperation("readwrite", store => store.put({id,name:title,file,pdf:false,sourceUrl:url?.href}));
-      if (details.isConnected) renderScreen(); announce("Article saved");
+      const added = await importDocument({name:title,file,pdf:false,sourceUrl:url?.href});
+      if (details.isConnected) renderScreen(); announce(added ? "Article saved" : "This article is already in your library.");
     } catch { announce("Could not save article"); submit.disabled = false; }
   });
   details.className = "reading-tools"; details.append(summary,name,source,body,submit);

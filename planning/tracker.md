@@ -64,3 +64,5 @@ Edge reported no automated WCAG A/AA findings on the five destinations and expan
 ## Catalog acceptance · 2026-12-09
 
 P1 now includes 50 original standalone cards across the five core topics. The first two guided series cover attention and message delivery. Each new card has a scene, explanation, practice prompt and worked response. An Edge run at 390 px exercised all 50 cards through the practice step and checked unique persistent keys. Physical-phone acceptance of this build remains open.
+
+P2 desktop ingestion now supports browser-permitted HTTPS article URLs with bounded downloads, content-type validation, original URL attribution and retry feedback. Pasted articles and file imports compare bytes, including legacy and concurrent imports. Edge checks exercised duplicate submissions, renamed files, changed bytes and a simulated article source with an unsupported response followed by successful extraction. Browser cross-origin restrictions can require the paste workflow.
