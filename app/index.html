@@ -1153,6 +1153,29 @@
       const more = list.length > limit ? '<button class="button" data-more="'+id+'">Show more</button>' : "";
       return '<section class="rail-section" aria-labelledby="'+id+'-title"><div class="rail-heading"><div><h2 id="'+id+'-title">'+title+'</h2><p>'+description+'</p></div><div class="rail-controls"><button class="rail-arrow" type="button" data-scroll="'+id+'" data-direction="-1" aria-label="Scroll '+title+' left">'+icon("left")+'</button><button class="rail-arrow" type="button" data-scroll="'+id+'" data-direction="1" aria-label="Scroll '+title+' right">'+icon("right")+'</button></div></div><div class="rail-track" id="'+id+'" tabindex="0" aria-label="'+title+' ideas">'+list.slice(0,limit).map(poster).join("")+more+'</div></section>';
     }
+    function diversifyFeed(ordered, dismissed) {
+      const pools = new Map();
+      ordered.forEach((card,priority) => {
+        if (dismissed.has(card.key)) return;
+        if (!pools.has(card.topic)) pools.set(card.topic,{items:[],cursor:0});
+        pools.get(card.topic).items.push({card,priority});
+      });
+      const result = [];
+      while (pools.size) {
+        const last = result.at(-1)?.topic;
+        const avoid = pools.size > 1 && last && result.at(-2)?.topic === last ? last : null;
+        let selected;
+        for (const [topic,pool] of pools) {
+          if (topic === avoid) continue;
+          const head = pool.items[pool.cursor];
+          if (!selected || head.priority < selected.priority) selected = head;
+        }
+        result.push(selected.card);
+        const pool = pools.get(selected.card.topic);
+        if (++pool.cursor === pool.items.length) pools.delete(selected.card.topic);
+      }
+      return result;
+    }
     function renderHome() {
       const p = progress(), active = activeCards();
       const lastKey = readList("last-read", [])[0];
@@ -1173,7 +1196,7 @@
       for (const topic of ["Psychology","Technology"]) {
         rows += rail("topic-"+topic.toLowerCase(),topic,"",ranked.filter(card=>card.topic===topic));
       }
-      rows += (resume ? rail("continue-reading","Continue reading","", [resume]) : "") + rail("for-you","For you","Unread ideas first, followed by favorites from your interests.",ranked);
+      rows += (resume ? rail("continue-reading","Continue reading","", [resume]) : "") + rail("for-you","For you","Unread ideas and a mix of your interests.",diversifyFeed(ranked,disliked));
       rows += rail("mind-and-memory","Mind & memory","A few ways to learn and grow.",learning);
       rows += rail("different-angles","Different angles","Systems, science, and creative thinking.",perspectives);
       if (saved.size) rows += rail("saved-row","Your saved ideas","Pick up where you left off.",cards.filter(function(card){ return saved.has(cards.indexOf(card)); }));
