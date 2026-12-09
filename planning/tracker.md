@@ -81,3 +81,5 @@ P7 static release packaging supports HTTPS hosting under a subdirectory. A tempo
 P2 discovery also accepts user-entered browser-readable HTTPS RSS and Atom feeds. Edge exercised malformed XML recovery, relative links, duplicate URL fragments, unsupported schemes and saving an article reference through Explore into Library. Feeds run on demand.
 
 P3 manual batch verification generated 10 ideas from ten original local text fixtures in 77 seconds. Each stored idea pointed to its fixture and contained verbatim evidence. Book lessons now expose the same listen, pause, resume and stop controls as short reads. A simulated speech engine verified book control transitions; audibility depends on the device voice.
+
+P6 now also has an on-device SQLite reading checkpoint using the official SQLite WASM package and the origin-private filesystem. A fresh worker restored notes from the persisted checkpoint after offline reload in Edge. The daily reader remains backed by browser storage. The two-profile sync suite additionally verifies collection names containing punctuation, FSRS dates and book completion.

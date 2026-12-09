@@ -41,3 +41,6 @@ erDiagram
 FTS5 indexes published card content and authorized chunks; optional vectors indexed by stable IDs and model version. Rebuild after model change. Do not commit database files.
 ## Offline sync
 Device SQLite stores cards, collections, reviews, notes and pending operations. Sync operation IDs are idempotent. Server versions detect conflicts; explicit note resolution rather than silent overwrite. Tombstones propagate deletes. Test airplane mode, app restart, retry, multi-device conflict and backup restore.
+## Device SQLite checkpoint
+
+You → Back up or restore can save a local reading checkpoint in SQLite on secure origins with browser private filesystem support. The SQLite worker writes reading fields and the checkpoint timestamp in one transaction. Restoring uses the versioned reading-backup validator and asks before replacing current progress. It works on the device when disconnected. Document originals are managed separately by the document backup. Versioned browser state and IndexedDB remain the live stores for the web reader.

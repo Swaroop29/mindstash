@@ -24,6 +24,10 @@ const routes = new Map([
 routes.set("/assets/rich-dad-poor-dad.webp", ["./rich-dad-poor-dad.webp", "image/webp"]);
 routes.set("/assets/atomic-habits.webp", ["./atomic-habits.webp", "image/webp"]);
 routes.set("/assets/elements-of-computing-systems.webp", ["./elements-of-computing-systems.webp", "image/webp"]);
+routes.set("/device-db.mjs",["./device-db.mjs","text/javascript"]);
+for (const name of ["index.mjs","sqlite3.wasm","sqlite3-opfs-async-proxy.js"]) {
+  routes.set("/vendor/sqlite/"+name,["../node_modules/@sqlite.org/sqlite-wasm/dist/"+name,name.endsWith(".wasm")?"application/wasm":"text/javascript"]);
+}
 const port = Number(process.env.PORT || 8766);
 http.createServer(async (req, res) => {
   if (req.url === "/api/sync") { try { await syncReading(req,res,port); } catch { res.destroy(); } return; }

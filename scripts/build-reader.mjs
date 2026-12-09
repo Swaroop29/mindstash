@@ -11,6 +11,10 @@ const files = {
   "vendor/pdf.worker.min.mjs":"node_modules/pdfjs-dist/build/pdf.worker.min.mjs",
   "vendor/FSRS-LICENSE":"node_modules/ts-fsrs/LICENSE", "vendor/PDF-LICENSE":"node_modules/pdfjs-dist/LICENSE"
 };
+files["device-db.mjs"]="app/device-db.mjs";
+for (const name of ["index.mjs","sqlite3.wasm","sqlite3-opfs-async-proxy.js"]) files["vendor/sqlite/"+name]="node_modules/@sqlite.org/sqlite-wasm/dist/"+name;
+files["vendor/sqlite/PACKAGE.json"]="node_modules/@sqlite.org/sqlite-wasm/package.json";
+files["vendor/sqlite/LICENSE"]="node_modules/pdfjs-dist/LICENSE";
 for (const size of [192,512]) files["icons/mindstash-"+size+".png"]="app/icons/mindstash-"+size+".png";
 for (const name of ["idea-covers","featured-steps","rich-dad-poor-dad","atomic-habits","elements-of-computing-systems"]) files["assets/"+name+".webp"]="app/"+name+".webp";
 for (const [target,source] of Object.entries(files)) {

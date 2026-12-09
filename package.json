@@ -12,6 +12,7 @@
     "publish:reader": "node scripts/publish-reader.mjs"
   },
   "dependencies": {
+    "@sqlite.org/sqlite-wasm": "3.54.1-build1",
     "pdfjs-dist": "6.5.438",
     "ts-fsrs": "5.4.2"
   },
