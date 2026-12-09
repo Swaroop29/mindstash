@@ -335,6 +335,7 @@
       color: var(--text);
       overflow: auto;
     }
+    #reader {touch-action:pan-y pinch-zoom;}
     .reader[open] { animation: reader-arrive .25s ease-out both; }
     .reader::backdrop { background: rgba(3, 7, 10, .82); }
     .reader-visual { position: relative; height: clamp(150px, 21vw, 195px); overflow: hidden; }
@@ -1092,7 +1093,8 @@
     const personalCards = readList("personal-cards", []).filter(card =>
       card && typeof card.key === "string" && card.key.startsWith("personal-") &&
       ["title","topic","body","source","take"].every(field => typeof card[field] === "string") &&
-      Number.isInteger(card.art) && card.art >= 0 && card.art <= 7);
+      Number.isInteger(card.art) && card.art >= 0 && card.art <= 7)
+      .map(({key,title,topic,source,body,take,art})=>({key,title,topic,source,body,take,art}));
     cards.push(...personalCards);
     for (const topic of ["My reading","Space","Nature"]) {
       if (personalCards.some(card=>card.topic===topic)) topicNames.push(topic);
@@ -1137,9 +1139,9 @@
     function heroArtwork() {
       return '<div class="hero-art" aria-hidden="true"></div>';
     }
-    function poster(card) {
+    function poster(card,showSource) {
       const id = cards.indexOf(card);
-      return '<button class="poster" type="button" data-open="'+id+'" aria-label="Read '+html(card.title)+', '+html(card.topic)+'">'+artwork(card)+'<span class="poster-copy"><span class="poster-topic">'+html(card.topic)+'</span><span class="poster-title">'+html(card.title)+'</span><span class="poster-preview">'+html(card.body)+'</span><span class="poster-time">1 min read</span></span></button>';
+      return '<button class="poster" type="button" data-open="'+id+'" aria-label="Read '+html(card.title)+', '+html(card.topic)+'">'+artwork(card)+'<span class="poster-copy"><span class="poster-topic">'+html(card.topic)+'</span><span class="poster-title">'+html(card.title)+'</span><span class="poster-preview">'+html(card.body)+'</span><span class="poster-time">'+(showSource===true ? html(card.source) : "1 min read")+'</span></span></button>';
     }
     function activeCards() { return cards.filter(function(card){ return interests.has(card.topic); }); }
     function progress() {
@@ -1151,6 +1153,7 @@
     function rail(id, title, description, list) {
       if (!list.length) return "";
       const limit = railLimits.get(id) || 24;
+      id=html(id);title=html(title);description=html(description);
       const more = list.length > limit ? '<button class="button" data-more="'+id+'">Show more</button>' : "";
       return '<section class="rail-section" aria-labelledby="'+id+'-title"><div class="rail-heading"><div><h2 id="'+id+'-title">'+title+'</h2><p>'+description+'</p></div><div class="rail-controls"><button class="rail-arrow" type="button" data-scroll="'+id+'" data-direction="-1" aria-label="Scroll '+title+' left">'+icon("left")+'</button><button class="rail-arrow" type="button" data-scroll="'+id+'" data-direction="1" aria-label="Scroll '+title+' right">'+icon("right")+'</button></div></div><div class="rail-track" id="'+id+'" tabindex="0" aria-label="'+title+' ideas">'+list.slice(0,limit).map(poster).join("")+more+'</div></section>';
     }
@@ -1209,9 +1212,9 @@
       return '<div class="page"><div class="page-heading"><h1>Explore ideas.</h1><p>Follow an interest, search by name, or pick a cover that catches your eye.</p></div><label class="search-label" for="search">Search ideas</label><input class="search-field" id="search" type="search" placeholder="Try learning, habits, systems..." value=""><h2 class="section-title">Your interests</h2><div class="topic-list">'+topicNames.map(function(topic){ return '<button class="topic-button" type="button" data-topic="'+topic+'" aria-pressed="'+interests.has(topic)+'">'+topic+'</button>'; }).join("")+'</div><h2 class="section-title" id="results-title">Browse the collection</h2><div class="grid" id="results" aria-labelledby="results-title"></div></div>';
     }
     function renderResults() {
-      const matches = cards.filter(function(card){ return (card.title+" "+card.topic+" "+card.body).toLowerCase().includes(query.toLowerCase()); });
+      const matches = cards.filter(function(card){ return (card.title+" "+card.topic+" "+card.body+" "+card.source).toLowerCase().includes(query.toLowerCase()); });
       const results = document.getElementById("results");
-      if (results) results.innerHTML = matches.length?matches.map(poster).join(""):'<p>No matching ideas. Try another word.</p>';
+      if (results) results.innerHTML = matches.length?matches.map(card=>poster(card,true)).join(""):'<p>No matching ideas. Try another word.</p>';
     }
     function renderLibrary() {
       const list = cards.filter(function(card){ return saved.has(cards.indexOf(card)); });

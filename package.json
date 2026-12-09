@@ -7,9 +7,11 @@
     "test:desktop": "node tests/desktop.cjs",
     "test:accessibility": "node tests/accessibility.cjs",
     "test:sync": "node tests/sync.cjs",
-    "test": "npm run test:desktop && npm run test:accessibility && npm run test:sync",
+    "test": "npm run test:desktop && npm run test:accessibility && npm run test:learning && npm run test:ingestion && npm run test:sync",
     "build:reader": "node scripts/build-reader.mjs",
-    "publish:reader": "node scripts/publish-reader.mjs"
+    "publish:reader": "node scripts/publish-reader.mjs",
+    "test:learning": "node tests/learning.cjs",
+    "test:ingestion": "node tests/ingestion.cjs"
   },
   "dependencies": {
     "@sqlite.org/sqlite-wasm": "3.54.1-build1",

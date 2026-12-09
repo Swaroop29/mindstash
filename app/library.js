@@ -431,7 +431,13 @@ function askAboutDocument(textNode, sourceName) {
         const disclosure = document.createElement("details");
         const reveal = document.createElement("summary"); reveal.textContent = "Reveal answer";
         const answer = document.createElement("p"); answer.textContent = draft.answer;
-        disclosure.append(reveal,answer,evidence);
+        const context = document.createElement("p"); context.textContent="Supporting passage · "+sourceName;
+        const offset=draft.evidence.indexOf(draft.answer);
+        if(offset>=0){
+          const highlight=document.createElement("mark");highlight.textContent=draft.answer;
+          evidence.replaceChildren(draft.evidence.slice(0,offset),highlight,draft.evidence.slice(offset+draft.answer.length));
+        }
+        disclosure.append(reveal,answer,context,evidence);
         drafts.append(title,disclosure);
       }
     } catch { drafts.textContent = "The local model is unavailable."; }
@@ -473,6 +479,7 @@ function librarySearch(docs) {
     try {
       const top = [];
       for (const doc of docs) {
+        if(doc.linkOnly) continue;
         const sources = doc.pdf ? (doc.pages || []).map(p => ({name:doc.name+" · page "+p.pageNo,text:p.text})) : [{name:doc.name,text:await doc.file.text()}];
         top.push(...rankPassages(sources, query));
         top.sort((a,b) => b.score-a.score);
@@ -494,18 +501,30 @@ function librarySearch(docs) {
       if (!results.childElementCount) results.textContent = "No matching passages.";
       else if (hasLocalBackend) {
         const response = document.createElement("p"); response.setAttribute("role","status");
-        const ask = action("Answer from these sources", async () => {
-          ask.disabled = true; response.textContent = "Checking the matching passages…";
+        const history=document.createElement("ol");history.setAttribute("aria-label","Questions about these sources");
+        const follow=document.createElement("input");follow.className="search-field";follow.maxLength=260;
+        follow.setAttribute("aria-label","Follow-up question");follow.placeholder="Ask about these passages";follow.hidden=true;
+        let previous="";
+        async function answerQuestion(question) {
+          if(!question.trim()) {follow.focus();return;}
+          ask.disabled=send.disabled=true;response.textContent="Checking the matching passages…";
           try {
-            const citations = top.slice(0,5);
-            const res = await fetch("/api/answer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:citations.map(c=>c.passage).join("\n\n"),question:query.slice(0,400)})});
-            const answer = await res.json();
-            const match = answer.evidence && citations.find(c=>c.passage.includes(answer.evidence));
-            response.textContent = match ? answer.evidence+" — "+match.name : answer.error || "No supporting passage found.";
-          } catch {response.textContent = "Local model unavailable.";}
-          finally {ask.disabled = false;}
-        });
-        results.prepend(ask,response);
+            const citations=top.slice(0,5);
+            const prompt=previous ? "Previous question: "+previous.slice(0,85)+"\nFollow-up: "+question.slice(0,260) : question.slice(0,400);
+            const res=await fetch("/api/answer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:citations.map(c=>c.passage).join("\n\n"),question:prompt})});
+            const answer=await res.json();if(!res.ok) throw Error(answer.error || "Local model unavailable.");
+            const match=typeof answer.evidence==="string" && answer.evidence.trim() && citations.find(c=>c.passage.includes(answer.evidence));
+            const turn=document.createElement("li"), asked=document.createElement("strong"), reply=document.createElement("p");
+            asked.textContent=question;reply.textContent=match ? answer.evidence+" — "+match.name+" · passage "+(match.index+1) : "No supporting passage found.";
+            turn.append(asked,reply);history.append(turn);previous=question;follow.value="";
+            response.textContent="";ask.hidden=true;follow.hidden=send.hidden=false;follow.focus();
+          } catch(error) {response.textContent=error.message || "Local model unavailable.";}
+          finally {ask.disabled=send.disabled=false;}
+        }
+        const ask=action("Answer from these sources",()=>answerQuestion(query));
+        const send=action("Ask follow-up",()=>answerQuestion(follow.value.trim()));send.hidden=true;
+        follow.onkeydown=event=>{if(event.key==="Enter" && !send.disabled) send.click();};
+        results.prepend(ask,history,follow,send,response);
       }
     } catch { results.textContent = "Could not read a document."; }
     finally { search.disabled = false; }
@@ -1209,6 +1228,7 @@ function showBookPage(dialog, book, index, step = 0) {
     if (step < 2) return;
     dialog.querySelector("[data-finish]").onclick = () => {
       const completed = readList(bookProgressKey, []);
+      recordDay();
       if (!completed.includes(index)) {
         writeList(bookProgressKey,[...completed,index]);
         if (journalFeeds.some(feed => feed.topic === book.topic)) {
