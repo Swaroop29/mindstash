@@ -265,18 +265,37 @@ async function showDocument(doc) {
   dialog.addEventListener("close", () => { if (url) URL.revokeObjectURL(url); dialog.remove(); }, {once:true});
   dialog.showModal(); close.focus();
 }
+function recordImport(name,outcome) {
+  const entry = {name:name.slice(0,180),outcome,time:new Date().toISOString()};
+  writeList("import-history",[entry,...readList("import-history",[])].slice(0,20));
+  const previous=document.getElementById("import-history");
+  if(previous) previous.replaceWith(importHistory(previous.open));
+}
+function importHistory(open=false) {
+  const details=document.createElement("details");details.id="import-history";details.className="reading-tools";details.open=open;
+  const summary=document.createElement("summary");summary.textContent="Recent imports";details.append(summary);
+  const entries=readList("import-history",[]);
+  const list=document.createElement("ul");
+  for(const entry of entries){
+    const item=document.createElement("li");
+    item.textContent=new Date(entry.time).toLocaleString()+" · "+entry.name+" · "+entry.outcome;list.append(item);
+  }
+  if(entries.length) details.append(list); else {const hint=document.createElement("p");hint.textContent="Completed import attempts will appear here.";details.append(hint);}
+  return details;
+}
 async function renderDocuments() {
   const section = document.createElement("section"); section.className = "documents-panel";
   const title = document.createElement("h2"); title.textContent = "My documents";
   const label = document.createElement("label"); label.textContent = "Import a PDF, Markdown or text file (up to 10 MB)";
   const input = document.createElement("input"); input.type = "file"; input.accept = ".pdf,.md,.txt";
-  label.className = "document-import"; label.append(input); section.append(title, label, pasteArticle(), importArticleUrl()); screen.querySelector(".page").append(section);
+  label.className = "document-import"; label.append(input); section.append(title, label, pasteArticle(), importArticleUrl(), importHistory()); screen.querySelector(".page").append(section);
   input.onchange = async () => {
     const file = input.files[0];
     if (!file) return;
     const pdf = /\.pdf$/i.test(file.name);
     if (!/\.(pdf|md|txt)$/i.test(file.name) || !file.size || file.size > 10000000 ||
         (pdf && !(await file.slice(0,5).text()).startsWith("%PDF-"))) {
+      recordImport(file.name,"Unsupported file or invalid size");
       input.value = ""; announce("Choose a valid PDF, Markdown or text file up to 10 MB"); return;
     }
     try {
@@ -288,8 +307,9 @@ async function renderDocuments() {
         try { pages = await extractPdf(file); } catch { /* Keep the original available in the reader. */ }
       }
       const added = await importDocument({name:file.name,file,pdf,pages});
+      recordImport(file.name,!added ? "Already in library" : pdf && !pages.length ? "Saved without searchable text" : "Imported");
       if (section.isConnected) renderScreen(); announce(!added ? "This document is already in your library." : pdf && !pages.length ? "PDF saved. Searchable text unavailable." : "Document imported");
-    } catch { input.disabled = false; input.value = ""; announce("Could not save document. Check browser storage."); }
+    } catch { recordImport(file.name,"Could not save"); input.disabled = false; input.value = ""; announce("Could not save document. Check browser storage."); }
   };
   try {
     const docs = await documentOperation("readonly", store => store.getAll());
@@ -543,10 +563,12 @@ function importArticleUrl() {
       title = title.slice(0,180);
       const file = new File([text.trim()+"\n\nSource: "+url.href],title,{type:"text/plain"});
       const added = await importDocument({name:title,file,pdf:false,sourceUrl:url.href});
+      recordImport(title,added?"Imported":"Already in library");
       if (details.isConnected) renderScreen();
       announce(added ? "Article imported from "+url.hostname : "This article is already in your library.");
     } catch (error) {
       status.textContent = error.name === "TypeError" ? "The source is offline or restricts browser imports. You can paste an authorized passage under Add article text." : error.name === "AbortError" ? "Download timed out. Try again." : error.message;
+      recordImport(url.hostname,status.textContent);
     } finally {clearTimeout(timer); submit.disabled = false;}
   });
   details.append(summary,input,submit,status); return details;
@@ -570,8 +592,9 @@ function pasteArticle() {
     submit.disabled = true;
     try {
       const added = await importDocument({name:title,file,pdf:false,sourceUrl:url?.href});
+      recordImport(title,added?"Imported":"Already in library");
       if (details.isConnected) renderScreen(); announce(added ? "Article saved" : "This article is already in your library.");
-    } catch { announce("Could not save article"); submit.disabled = false; }
+    } catch { recordImport(title,"Could not save"); announce("Could not save article"); submit.disabled = false; }
   });
   details.className = "reading-tools"; details.append(summary,name,source,body,submit);
   return details;
@@ -1210,7 +1233,9 @@ function readingSyncControls() {
   const keyField=document.createElement("input"); keyField.type="password"; keyField.autocomplete="off"; keyField.maxLength=64;
   keyField.className="search-field"; keyField.setAttribute("aria-label","Private pairing code");
   keyField.value=readList("sync-key",[])[0] || "";
-  const help=document.createElement("p"); help.textContent="Use the same private pairing code on both devices. Your notes, collections, streak, reviews, book progress and saved built-in ideas travel together. Imported ideas and documents use the backup controls.";
+  const help=document.createElement("p"); help.textContent="Use the same private pairing code on both devices. Your notes, collections, streak, reviews, book progress and saved built-in ideas travel together. Select the import option to copy private source files to your paired vault.";
+  const imports=document.createElement("input");imports.type="checkbox";
+  const includeLabel=document.createElement("label");includeLabel.append(imports," Include imported ideas and documents in this sync");
   const conflicts=document.createElement("div");
   const call=async request=>{
     const response=await fetch("/api/sync",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request),signal:AbortSignal.timeout(15000)});
@@ -1220,38 +1245,68 @@ function readingSyncControls() {
   };
   const known=new Map(cards.filter(card=>!card.key.startsWith("personal-")).map(card=>[card.key,card]));
   const listFields = ["seen","reading-days","series-finished","less-like-this",...books.map(book=>book.id+"-lessons")];
+  const personalKey = key => imports.checked && typeof key==="string" && key.startsWith("personal-");
+  const supported = key => known.has(key) || personalKey(key);
   function validMember(field,value) {
     if (field==="reading-days") return /^\d{4}-\d{2}-\d{2}$/.test(value);
     const book=books.find(item=>item.id+"-lessons"===field);
     if (book) return Number.isInteger(value) && value>=0 && value<book.lessons.length;
-    return known.has(value);
+    return supported(value);
   }
   // Encode path components separately so collection names and card IDs can contain punctuation.
   function entity(id) {
     const [type,...parts]=id.split("/");
-    if (["note","saved","review"].includes(type) && parts.length===1 && known.has(parts[0])) return {type,key:parts[0],title:known.get(parts[0]).title};
+    if (["note","saved","review"].includes(type) && parts.length===1 && supported(parts[0])) return {type,key:parts[0],title:known.get(parts[0])?.title || parts[0]};
+    if (imports.checked && type==="idea" && parts.length===1 && personalKey(parts[0])) return {type,key:parts[0],title:parts[0]};
+    if (imports.checked && type==="doc" && parts.length===1) return {type,key:decodeURIComponent(parts[0]),title:"Imported document"};
     if (type==="member" && parts.length===2 && listFields.includes(parts[0])) {
       const [field,encoded]=parts;
       let value;try {value=JSON.parse(decodeURIComponent(encoded));} catch {return;}
       if (validMember(field,value)) return {type,field,value,title:field};
     }
-    if (type==="collection" && parts.length===1) {
+    if ((type==="collection" || (imports.checked && type==="group-personal")) && parts.length===1) {
       let name;try {name=decodeURIComponent(parts[0]);} catch {return;}
       if(name && name.length<=80) return {type,key:name,title:name};
     }
   }
-  function snapshot() {
+  function snapshot(docValues={}) {
     const entries=[];
-    for(const key of readList("saved",[])) if(known.has(key)) entries.push(["saved/"+key,"1"]);
-    for(const [key,note] of readList("notes",[])) if(known.has(key)) entries.push(["note/"+key,note]);
+    for(const key of readList("saved",[])) if(supported(key)) entries.push(["saved/"+key,"1"]);
+    for(const [key,note] of readList("notes",[])) if(supported(key)) entries.push(["note/"+key,note]);
     for(const field of listFields) for(const value of readList(field,[])) {
       if(validMember(field,value)) entries.push(["member/"+field+"/"+encodeURIComponent(JSON.stringify(value)),"1"]);
     }
-    for(const [key,review] of readList("reviews",[])) if(known.has(key)) entries.push(["review/"+key,JSON.stringify(review)]);
+    for(const [key,review] of readList("reviews",[])) if(supported(key)) entries.push(["review/"+key,JSON.stringify(review)]);
     for(const [name,members] of readList("collections",[])) {
       entries.push(["collection/"+encodeURIComponent(name),JSON.stringify(members.filter(k=>known.has(k)).sort())]);
+      const personal=members.filter(personalKey).sort();
+      if(personal.length) entries.push(["group-personal/"+encodeURIComponent(name),JSON.stringify(personal)]);
+    }
+    if(imports.checked) {
+      for(const card of readList("personal-cards",[])) entries.push(["idea/"+card.key,JSON.stringify(card)]);
+      entries.push(...Object.entries(docValues));
     }
     return Object.fromEntries(entries);
+  }
+  async function getDigest(file) {
+    const bytes=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
+    return [...new Uint8Array(bytes)].map(value=>value.toString(16).padStart(2,"0")).join("");
+  }
+  async function readDocuments() {
+    const values={}, files=new Map();
+    for(const doc of await documentOperation("readonly",store=>store.getAll())) {
+      const digest=await getDigest(doc.file), id="doc/"+encodeURIComponent(doc.id);
+      values[id]=JSON.stringify({digest,name:doc.name,pdf:!!doc.pdf,sourceUrl:doc.sourceUrl || "",linkOnly:!!doc.linkOnly});
+      files.set(id,doc.file);
+    }
+    return {values,files};
+  }
+  async function attachment(key,digest,file) {
+    const headers={Authorization:"Bearer "+key,"x-content-sha256":digest,"x-attachment-action":file?"write":"read"};
+    if(file) headers["Content-Type"]="application/octet-stream";
+    const res=await fetch("/api/sync/blob",{method:"POST",headers,body:file,signal:AbortSignal.timeout(60000)});
+    if(!res.ok) throw Error("Could not transfer a source document. Retry when connected.");
+    if(!file) return res.blob();
   }
   const create=action("Create pairing code",async()=>{
     create.disabled=true;
@@ -1267,9 +1322,10 @@ function readingSyncControls() {
   const sync=action("Sync now",async()=>{
     const key=keyField.value.trim();
     if (!/^[a-f0-9]{64}$/.test(key)){status.textContent="Create or enter a pairing code first.";return;}
-    sync.disabled=true; conflicts.replaceChildren();
+    sync.disabled=imports.disabled=create.disabled=true; conflicts.replaceChildren();
     try {
-      const remote=await call({key}), local=snapshot();
+      const documents=imports.checked ? await readDocuments() : {values:{},files:new Map()};
+      const remote=await call({key}), local=snapshot(documents.values);
       const previous=readList("sync-base",[]), base=previous[0]===key ? previous[1] || {} : {};
       const merged={...remote.state};
       for(const id of new Set([...Object.keys(base),...Object.keys(local),...Object.keys(remote.state)])){
@@ -1297,17 +1353,43 @@ function readingSyncControls() {
         if (value===undefined) delete merged[id]; else merged[id]=value;
       }
       if(conflicts.childElementCount){status.textContent="Choose the version to keep for each conflict, then sync again.";return;}
-      await call({key,revision:remote.revision,state:merged});
-      if(JSON.stringify(snapshot())!==JSON.stringify(local)) throw Error("This device changed during sync. Retry to merge.");
-      const savedKeys=readList("saved",[]).filter(k=>!known.has(k)), notePairs=readList("notes",[]).filter(([k])=>!known.has(k));
-      for(const [id,value] of Object.entries(merged)){
-        if(id.startsWith("saved/") && known.has(id.slice(6)) && value==="1") savedKeys.push(id.slice(6));
-        if(id.startsWith("note/") && known.has(id.slice(5))) notePairs.push([id.slice(5),value]);
+      const incoming=[], removed=[];
+      if(imports.checked) {
+        for(const [id,encoded] of Object.entries(merged)) {
+          if(!id.startsWith("doc/")) continue;
+          const meta=JSON.parse(encoded);
+          if(!meta || !/^[a-f0-9]{64}$/.test(meta.digest) || typeof meta.name!=="string" || typeof meta.pdf!=="boolean") throw Error("Invalid synced document.");
+          if(local[id]===encoded) {
+            if(remote.state[id]!==encoded) await attachment(key,meta.digest,documents.files.get(id));
+          } else {
+            const blob=await attachment(key,meta.digest);
+            if(await getDigest(blob)!==meta.digest) throw Error("Document verification failed.");
+            const file=new File([blob],meta.name,{type:meta.pdf?"application/pdf":"text/plain"});
+            if(meta.pdf && !(await file.slice(0,5).text()).startsWith("%PDF-")) throw Error("Invalid synced PDF.");
+            let pages=[];if(meta.pdf) {try{pages=await extractPdf(file);}catch{}}
+            incoming.push({id:entity(id).key,name:meta.name,file,pdf:meta.pdf,sourceUrl:meta.sourceUrl || undefined,linkOnly:meta.linkOnly===true,pages});
+          }
+        }
+        for(const id of Object.keys(documents.values)) if(!(id in merged)) removed.push(entity(id).key);
       }
-      const changes = {saved:savedKeys,notes:notePairs,"sync-key":[key],"sync-base":[key,merged]};
+      await call({key,revision:remote.revision,state:merged});
+      if(JSON.stringify(snapshot(imports.checked?(await readDocuments()).values:{}))!==JSON.stringify(local)) throw Error("This device changed during sync. Retry to merge.");
+      const savedKeys=readList("saved",[]).filter(k=>!supported(k)), notePairs=readList("notes",[]).filter(([k])=>!supported(k));
+      for(const [id,value] of Object.entries(merged)){
+        if(id.startsWith("saved/") && supported(id.slice(6)) && value==="1") savedKeys.push(id.slice(6));
+        if(id.startsWith("note/") && supported(id.slice(5))) notePairs.push([id.slice(5),value]);
+      }
+      // An opt-out device has never received the private attachments it skipped.
+      // Preserve its old baseline for those entries so a later opt-in is a pull.
+      const appliedBase={...base};
+      for(const id of new Set([...Object.keys(base),...Object.keys(merged)])){
+        if(!entity(id)) continue;
+        if(id in merged) appliedBase[id]=merged[id]; else delete appliedBase[id];
+      }
+      const changes = {saved:savedKeys,notes:notePairs,"sync-key":[key],"sync-base":[key,appliedBase]};
       for(const field of listFields) changes[field]=readList(field,[]).filter(value=>!validMember(field,value));
-      const reviewPairs=readList("reviews",[]).filter(([key])=>!known.has(key));
-      const collectionMap=new Map(readList("collections",[]).map(([name,members])=>[name,members.filter(k=>!known.has(k))]).filter(([,members])=>members.length));
+      const reviewPairs=readList("reviews",[]).filter(([key])=>!supported(key));
+      const collectionMap=new Map(readList("collections",[]).map(([name,members])=>[name,members.filter(k=>!supported(k))]).filter(([,members])=>members.length));
       for(const [id,value] of Object.entries(merged)) {
         const record=entity(id);
         if(record?.type==="member" && value==="1") changes[record.field].push(record.value);
@@ -1316,13 +1398,27 @@ function readingSyncControls() {
           if (!review || typeof review.due!=="string" || !Number.isInteger(review.interval)) throw Error("Invalid synced review.");
           reviewPairs.push([record.key,review]);
         }
-        if(record?.type==="collection") {
+        if(record?.type==="collection" || record?.type==="group-personal") {
           const members=JSON.parse(value);
           if (!Array.isArray(members) || !members.every(k=>typeof k==="string")) throw Error("Invalid synced collection.");
-          collectionMap.set(record.key,[...(collectionMap.get(record.key)||[]),...members.filter(k=>known.has(k))]);
+          collectionMap.set(record.key,[...(collectionMap.get(record.key)||[]),...members.filter(k=>record.type==="group-personal"?personalKey(k):known.has(k))]);
         }
       }
       changes.reviews=reviewPairs;changes.collections=[...collectionMap];
+      if(imports.checked) {
+        changes["personal-cards"]=[];
+        for(const [id,encoded] of Object.entries(merged)) {
+          if(!id.startsWith("idea/")) continue;
+          const card=JSON.parse(encoded);
+          if(!card || card.key!==id.slice(5) || !personalKey(card.key) ||
+             !["title","topic","body","source","take"].every(k=>typeof card[k]==="string") ||
+             !Number.isInteger(card.art) || card.art<0 || card.art>7) throw Error("Invalid synced personal idea.");
+          changes["personal-cards"].push(card);
+        }
+      }
+      if (incoming.length || removed.length) await documentOperation("readwrite",store=>[
+        ...removed.map(id=>store.delete(id)),...incoming.map(doc=>store.put(doc))
+      ].at(-1));
       const previousValues = new Map();
       try {
         for (const [field,value] of Object.entries(changes)) {
@@ -1335,6 +1431,9 @@ function readingSyncControls() {
         for (const [name,value] of previousValues) if (value!==null) localStorage.setItem(name,value);
         throw error;
       }
+      if(imports.checked && JSON.stringify(personalCards)!==JSON.stringify(changes["personal-cards"])) {
+        location.reload();return;
+      }
       notes.clear();notePairs.forEach(([k,v])=>notes.set(k,v));
       saved.clear();restoreCards("saved").forEach(i=>saved.add(i));
       groups.clear();collectionMap.forEach((members,name)=>groups.set(name,members));
@@ -1342,7 +1441,7 @@ function readingSyncControls() {
       seen.clear();restoreCards("seen").forEach(i=>seen.add(i));
       readingDays.clear();changes["reading-days"].forEach(day=>readingDays.add(day));refreshStreakButton();
       resolutions.clear();keyField.type="password";reveal.textContent="Show code";status.textContent="Notes and saved ideas synced.";
-    } catch(error){status.textContent=error.message || "Could not sync. Retry when connected.";} finally{sync.disabled=false;}
+    } catch(error){status.textContent=error.message || "Could not sync. Retry when connected.";} finally{sync.disabled=imports.disabled=create.disabled=false;}
   });
-  section.append(help,keyField,reveal,create,sync,conflicts,status);return section;
+  section.append(help,keyField,reveal,create,includeLabel,sync,conflicts,status);return section;
 }

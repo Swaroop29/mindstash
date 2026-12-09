@@ -30,7 +30,7 @@ for (const name of ["index.mjs","sqlite3.wasm","sqlite3-opfs-async-proxy.js"]) {
 }
 const port = Number(process.env.PORT || 8766);
 http.createServer(async (req, res) => {
-  if (req.url === "/api/sync") { try { await syncReading(req,res,port); } catch { res.destroy(); } return; }
+  if (req.url === "/api/sync" || req.url === "/api/sync/blob") { try { await syncReading(req,res,port); } catch { res.destroy(); } return; }
   if (req.url === "/api/discover/nasa") { await discover(req,res); return; }
   if (req.url === "/api/answer") { try { await answerFromDocument(req,res,port); } catch { res.destroy(); } return; }
   const route = routes.get(req.url.split("?")[0]);
