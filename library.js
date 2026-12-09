@@ -620,8 +620,9 @@ function backupControls() {
   const bookFields = books.map(book => book.id+"-lessons");
   const extraFields = ["last-read","recent-reading","less-like-this","ignored-topics","reminder-time",...bookFields];
   const fields = [...coreFields,...extraFields,"series-finished"];
+  const capture = () => Object.fromEntries(fields.map(key => [key,readList(key, key === "topics" ? [...interests] : [])]));
   const make = action("Download reading backup", () => {
-    const state = Object.fromEntries(fields.map(key => [key,readList(key, key === "topics" ? [...interests] : [])]));
+    const state = capture();
     const url = URL.createObjectURL(new Blob([JSON.stringify({format:"mindstash-reading-v2",state})], {type:"application/json"}));
     const link = document.createElement("a"); link.download = "mindstash-reading-backup.json"; link.href = url; link.click();
     setTimeout(() => URL.revokeObjectURL(url),1000);
@@ -629,11 +630,7 @@ function backupControls() {
   const note = document.createElement("p"); note.textContent = "Includes ideas, notes, collections, preferences and review progress. Use the document backup below for imported files.";
   const restoreLabel = document.createElement("label"); restoreLabel.textContent = "Restore reading backup";
   const input = document.createElement("input"); input.type = "file"; input.accept = ".json"; restoreLabel.append(input);
-  input.onchange = async () => {
-    try {
-      const file = input.files[0]; if (!file) return;
-      if (file.size > 6000000) throw Error();
-      const backup = JSON.parse(await file.text());
+  function restoreReading(backup) {
       const state = backup.state;
       if (!["mindstash-reading-v1","mindstash-reading-v2"].includes(backup.format) || !state) throw Error();
       const restoreFields = backup.format === "mindstash-reading-v1" ? coreFields : fields.filter(key=>key !== "series-finished" || key in state);
@@ -662,10 +659,36 @@ function backupControls() {
         throw error;
       }
       location.reload();
+  }
+  input.onchange = async () => {
+    try {
+      const file=input.files[0]; if (!file) return;
+      if (file.size>6000000) throw Error();
+      restoreReading(JSON.parse(await file.text()));
     } catch { announce("Could not restore this file. Choose a MindStash reading backup."); }
     finally { input.value = ""; }
   };
   panel.append(label,note,make,restoreLabel,documentBackupControls());
+  if (window.isSecureContext && navigator.storage?.getDirectory && navigator.locks) {
+    const info=document.createElement("p");info.setAttribute("role","status");
+    const run=async type=>{
+      saveDevice.disabled=restoreDevice.disabled=true;
+      try {
+        const result=await navigator.locks.request("mindstash-device-checkpoint",()=>new Promise((resolve,reject)=>{
+          const worker=new Worker("./device-db.mjs",{type:"module"});
+          worker.onmessage=event=>event.data.error?reject(Error(event.data.error)):resolve(event.data.result);
+          worker.onerror=()=>{worker.terminate();reject(Error("Device database unavailable."));};
+          worker.postMessage(type==="save"?{type,state:capture()}:{type});
+        }));
+        if(type==="read") restoreReading({format:"mindstash-reading-v2",state:result.state});
+        else info.textContent="Reading checkpoint saved on this device.";
+      } catch(error){info.textContent=error.message;}
+      finally{saveDevice.disabled=restoreDevice.disabled=false;}
+    };
+    const saveDevice=action("Save device reading checkpoint",()=>run("save"));
+    const restoreDevice=action("Restore device reading checkpoint",()=>run("read"));
+    panel.append(saveDevice,restoreDevice,info);
+  }
   return panel;
 }
 
