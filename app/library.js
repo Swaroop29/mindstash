@@ -25,8 +25,20 @@ function readerExtras(card) {
     announce("Feed preference updated");
   });
   section.append(less);
-  if ("speechSynthesis" in window) {
-    const parts = [card.title, ...quickRead].flatMap(text => text.match(/[^.!?]+[.!?]*|[.!?]+/g) || []);
+  appendSpeech(section,reader,[card.title,...quickRead]);
+  const tools = document.createElement("details");
+  tools.className = "reading-tools";
+  const summary = document.createElement("summary");
+  summary.textContent = "Notes and collections";
+  tools.append(summary, section, collectionEditor(card));
+  reader.querySelector(".reader-body").append(tools);
+}
+function appendSpeech(section,dialog,passages) {
+  if (!("speechSynthesis" in window)) {
+    const hint = document.createElement("small"); hint.textContent = "Speech is unavailable in this browser.";
+    section.append(hint); return;
+  }
+    const parts = passages.flatMap(text => text.match(/[^.!?]+[.!?]*|[.!?]+/g) || []);
     let part = 0, offset = 0, active = null, state = "idle";
     function controls(next) {
       state = next;
@@ -39,7 +51,7 @@ function readerExtras(card) {
       speechSynthesis.cancel();
     }
     function speakPart() {
-      if (!section.isConnected || !reader.open || part >= parts.length) { controls("idle"); return; }
+      if (!section.isConnected || !dialog.open || part >= parts.length) { controls("idle"); return; }
       const start = offset;
       const voice = new SpeechSynthesisUtterance(parts[part].slice(start));
       active = voice;
@@ -53,7 +65,7 @@ function readerExtras(card) {
       voice.onerror = () => {
         if (active !== voice) return;
         active = null; controls("idle");
-        if (section.isConnected && reader.open) announce("Speech unavailable on this device");
+        if (section.isConnected && dialog.open) announce("Speech unavailable on this device");
       };
       speechSynthesis.speak(voice);
     }
@@ -67,13 +79,6 @@ function readerExtras(card) {
     });
     controls("idle");
     section.append(listen, pause);
-  }
-  const tools = document.createElement("details");
-  tools.className = "reading-tools";
-  const summary = document.createElement("summary");
-  summary.textContent = "Notes and collections";
-  tools.append(summary, section, collectionEditor(card));
-  reader.querySelector(".reader-body").append(tools);
 }
 function exportLibrary(format = "json") {
   const items = cards.filter((card, index) => saved.has(index) || notes.has(card.key) || [...groups.values()].some(keys => keys.includes(card.key)))
@@ -1112,6 +1117,8 @@ const practiceExamples = {
   ]
 };
 function showBookPage(dialog, book, index, step = 0) {
+  if (dialog.open) window.speechSynthesis?.cancel();
+  dialog.onclose = () => window.speechSynthesis?.cancel();
   const bookProgressKey = book.id+"-lessons";
   const done = readList(bookProgressKey, []);
   const lesson = book.lessons[index];
@@ -1141,6 +1148,11 @@ function showBookPage(dialog, book, index, step = 0) {
   const segments = book.lessons.map((_,i) => '<span class="'+(done.includes(i) ? 'read' : '')+'"></span>').join('');
   const meter = '<div class="book-meter"><small>'+done.length+' of '+book.lessons.length+' lessons completed</small><div aria-hidden="true">'+segments+'</div></div>';
   dialog.innerHTML = '<button class="reader-close" aria-label="Close book">×</button>'+heading+'<div class="reader-body">'+meter+body+'</div>';
+  if (lesson) {
+    const narration = document.createElement("div"); narration.className = "reader-actions";
+    dialog.querySelector(".lesson-beat").append(narration);
+    appendSpeech(narration,dialog,[lesson[0],[lesson[2],lesson[1],lesson[3]][step]]);
+  }
   dialog.scrollTop = 0;
   if (dialog.open) dialog.querySelector(lesson ? ".lesson-beat h3" : "h2").focus({preventScroll:true});
   dialog.querySelector(".reader-close").onclick = () => dialog.close();

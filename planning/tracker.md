@@ -79,3 +79,5 @@ Manual paired sync stores built-in idea bookmarks and notes in a private SQLite 
 P7 static release packaging supports HTTPS hosting under a subdirectory. A temporary nested-path server and an isolated 390 px Edge profile exercised service worker setup, offline restart through index.html, book opening and saved idea persistence. The local release artifact does not itself deploy a public site.
 
 P2 discovery also accepts user-entered browser-readable HTTPS RSS and Atom feeds. Edge exercised malformed XML recovery, relative links, duplicate URL fragments, unsupported schemes and saving an article reference through Explore into Library. Feeds run on demand.
+
+P3 manual batch verification generated 10 ideas from ten original local text fixtures in 77 seconds. Each stored idea pointed to its fixture and contained verbatim evidence. Book lessons now expose the same listen, pause, resume and stop controls as short reads. A simulated speech engine verified book control transitions; audibility depends on the device voice.
