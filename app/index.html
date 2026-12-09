@@ -1180,7 +1180,9 @@
     function renderHome() {
       const p = progress(), active = activeCards();
       const lastKey = readList("last-read", [])[0];
-      const resume = active.find(card => card.key === lastKey);
+      let resume = active.find(card => card.key === lastKey);
+      const completed = new Set(readList("series-finished",[]));
+      if (resume?.series && completed.has(resume.key)) resume = active.find(card=>card.series===resume.series && !completed.has(card.key));
       const hero = '<section class="hero" aria-labelledby="featured-title">'+heroArtwork()+'<div class="hero-content"><span class="hero-kicker">Featured idea · Psychology</span><h1 id="featured-title">Make the first step smaller.</h1><p>Big change often begins with one action you can actually start today.</p><div class="hero-actions"><button class="button primary" type="button" data-open="2">'+icon("play")+' Read idea</button><button class="button secondary" type="button" data-save="2" aria-pressed="'+saved.has(2)+'">'+icon(saved.has(2)?"check":"plus")+(saved.has(2)?" Saved":" Save for later")+'</button></div><div class="hero-progress"><span class="mini-progress"><span style="width:'+p.percent+'%"></span></span><span>'+p.complete+' of '+p.total+' ideas explored</span></div></div></section>';
       if (!active.length) return hero+'<div class="content-shell"><div class="empty"><h2>Choose what sparks your curiosity.</h2><p>Select at least one interest to fill your browse rows.</p><button class="button primary" type="button" data-tab="Explore">Choose interests</button></div></div>';
       const learning = active.filter(function(card){ return card.topic==="Learning"||card.topic==="Psychology"; });

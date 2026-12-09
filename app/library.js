@@ -609,7 +609,7 @@ function backupControls() {
   const coreFields = ["saved","seen","topics","theme","notes","collections","reading-days","reviews","personal-cards"];
   const bookFields = books.map(book => book.id+"-lessons");
   const extraFields = ["last-read","recent-reading","less-like-this","ignored-topics","reminder-time",...bookFields];
-  const fields = [...coreFields,...extraFields];
+  const fields = [...coreFields,...extraFields,"series-finished"];
   const make = action("Download reading backup", () => {
     const state = Object.fromEntries(fields.map(key => [key,readList(key, key === "topics" ? [...interests] : [])]));
     const url = URL.createObjectURL(new Blob([JSON.stringify({format:"mindstash-reading-v2",state})], {type:"application/json"}));
@@ -626,7 +626,7 @@ function backupControls() {
       const backup = JSON.parse(await file.text());
       const state = backup.state;
       if (!["mindstash-reading-v1","mindstash-reading-v2"].includes(backup.format) || !state) throw Error();
-      const restoreFields = backup.format === "mindstash-reading-v1" ? coreFields : fields;
+      const restoreFields = backup.format === "mindstash-reading-v1" ? coreFields : fields.filter(key=>key !== "series-finished" || key in state);
       if (!restoreFields.every(key => Array.isArray(state[key]))) throw Error();
       const strings = list => list.every(x => typeof x === "string");
       if (!["saved","seen","topics","theme","reading-days"].every(key=>strings(state[key])) ||
@@ -635,7 +635,7 @@ function backupControls() {
           !state.reviews.every(x=>Array.isArray(x)&&typeof x[0]==="string"&&typeof x[1]?.due==="string"&&Number.isInteger(x[1].interval)) ||
           !state["personal-cards"].every(x=>x && typeof x.key==="string" && x.key.startsWith("personal-") && ["title","topic","body","source","take"].every(k=>typeof x[k]==="string") && Number.isInteger(x.art)&&x.art>=0&&x.art<=7)) throw Error();
       if (backup.format === "mindstash-reading-v2") {
-        if (!["last-read","less-like-this","ignored-topics","reminder-time"].every(key=>strings(state[key])) ||
+        if ((state["series-finished"] && !strings(state["series-finished"])) || !["last-read","less-like-this","ignored-topics","reminder-time"].every(key=>strings(state[key])) ||
             !state["recent-reading"].every(entry=>entry && ["key","topic","date"].every(key=>typeof entry[key]==="string")) ||
             !books.every(book=>state[book.id+"-lessons"].every(i=>Number.isInteger(i)&&i>=0&&i<book.lessons.length))) throw Error();
       }
@@ -990,6 +990,16 @@ function mountQuickRead(card) {
       +(last && scene ? '<details class="practice-example"><summary>See a worked response</summary><p>'+html(scene[1])+'</p></details>' : '')
       +'<div class="reader-actions">'+(quickPage ? '<button class="button" data-beat="-1">Back</button>' : '')
       +(last ? '' : '<button class="button primary" data-beat="1">'+labels[quickPage+1]+' →</button>')+'</div>';
+    if (last && card.series) {
+      const complete = action("Finish lesson", () => {
+        const completed = new Set(readList("series-finished",[]));
+        completed.add(card.key); writeList("series-finished",[...completed]);
+        const next = cards.find(entry => entry.series === card.series && !completed.has(entry.key));
+        if (next) {openReader(cards.indexOf(next),false);announce("Lesson completed. Next lesson opened.");}
+        else {reader.close();announce("Series completed.");}
+      });
+      complete.classList.add("primary");panel.querySelector(".reader-actions").append(complete);
+    }
     panel.querySelectorAll("[data-beat]").forEach(button => button.onclick = () => {const delta = Number(button.dataset.beat); quickPage += delta; draw(delta);});
     if (direction) panel.querySelector("h3").focus();
   }
