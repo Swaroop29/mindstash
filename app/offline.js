@@ -1,6 +1,6 @@
 const prefix = "mindstash-reader-"+self.registration.scope+"-";
-const CACHE = prefix+"v7";
-const files = ["./", "./manifest.webmanifest", "./icons/mindstash-192.png", "./icons/mindstash-512.png", "./library.js", "./vendor/fsrs.js", "./vendor/pdf.min.mjs", "./vendor/pdf.worker.min.mjs", "./assets/featured-steps.png", "./assets/idea-covers.png", "./assets/rich-dad-poor-dad.webp", "./assets/atomic-habits.webp", "./assets/elements-of-computing-systems.webp"].map(path=>new URL(path,self.registration.scope).href);
+const CACHE = prefix+"v8";
+const files = ["./", "./manifest.webmanifest", "./icons/mindstash-192.png", "./icons/mindstash-512.png", "./library.js", "./vendor/fsrs.js", "./vendor/pdf.min.mjs", "./vendor/pdf.worker.min.mjs", "./assets/featured-steps.webp", "./assets/idea-covers.webp", "./assets/rich-dad-poor-dad.webp", "./assets/atomic-habits.webp", "./assets/elements-of-computing-systems.webp"].map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(files)));
 });

@@ -29,6 +29,15 @@ async function run() {
         await page.getByText("Notes and collections",{exact:true}).click();
         await scan(page,"Reader at "+width+(light?" light":" dark"));
         await page.locator("[data-close]").click();
+        await page.locator('button[data-book="atomic-habits"]').click();
+        await scan(page,"Book overview at "+width);
+        await page.getByRole("button",{name:"Start reading"}).click();
+        await scan(page,"Book scene at "+width);
+        await page.locator('[data-step="1"]').click();
+        await page.locator('[data-step="1"]').click();
+        await page.locator(".practice-example summary").click();
+        await scan(page,"Book practice at "+width);
+        await page.getByRole("button",{name:"Close book"}).click();
       }
       await page.close();
     }

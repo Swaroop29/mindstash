@@ -12,8 +12,7 @@ const files = {
   "vendor/FSRS-LICENSE":"node_modules/ts-fsrs/LICENSE", "vendor/PDF-LICENSE":"node_modules/pdfjs-dist/LICENSE"
 };
 for (const size of [192,512]) files["icons/mindstash-"+size+".png"]="app/icons/mindstash-"+size+".png";
-for (const name of ["idea-covers","featured-steps"]) files["assets/"+name+".png"]="docs/prototypes/assets/"+name+".png";
-for (const name of ["rich-dad-poor-dad","atomic-habits","elements-of-computing-systems"]) files["assets/"+name+".webp"]="app/"+name+".webp";
+for (const name of ["idea-covers","featured-steps","rich-dad-poor-dad","atomic-habits","elements-of-computing-systems"]) files["assets/"+name+".webp"]="app/"+name+".webp";
 for (const [target,source] of Object.entries(files)) {
   const dest=resolve(output,target); await mkdir(dirname(dest),{recursive:true});
   await copyFile(resolve(root,source),dest);
