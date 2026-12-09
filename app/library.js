@@ -876,7 +876,7 @@ const quickScenes = {
 };
 let quickPage = 0;
 function mountQuickRead(card) {
-  const scene = quickScenes[card.key];
+  const scene = quickScenes[card.key] || (card.series && card.scene && card.response ? [card.scene,card.response] : null);
   const passages = scene ? [scene[0],card.body,card.take] : [card.body,card.take];
   const labels = scene ? ["The scene","The idea","Try it"] : ["The idea","Try it"];
   const panel = document.createElement("section");

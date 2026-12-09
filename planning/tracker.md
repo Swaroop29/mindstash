@@ -60,3 +60,7 @@ The Edge suite covers offline restart by page reload, file and reading-state bac
 ### Final desktop smoke checks
 
 Edge reported no automated WCAG A/AA findings on the five destinations and expanded reader in both themes at 390 and 1280 px. A fresh Edge process using an existing profile opened and read a saved idea offline. Speech synthesis entered speaking, paused and stopped states. The audible result still needs a listening check. The local model endpoint rejected a foreign origin and an empty request. Run `npm test` against a running local server to repeat the desktop regression and accessibility checks.
+
+## Catalog acceptance · 2026-12-09
+
+P1 now includes 50 original standalone cards across the five core topics. The first two guided series cover attention and message delivery. Each new card has a scene, explanation, practice prompt and worked response. An Edge run at 390 px exercised all 50 cards through the practice step and checked unique persistent keys. Physical-phone acceptance of this build remains open.

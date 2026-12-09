@@ -564,6 +564,514 @@
       {key:"questions",source:"Sample book · MindStash Handbook",topic:"Learning",title:"Ask the second question",body:"A first answer can be useful, but the next question often reveals the deeper pattern.",take:"After an answer, ask what would change your mind.",art:6},
       {key:"margin",source:"Sample article · MindStash Field Notes",topic:"Technology",title:"Build a margin of safety",body:"Plans become sturdier when they leave capacity for delays, errors, and unexpected demand.",take:"Add one small buffer to a plan you rely on.",art:7}
     ];
+    cards.push(...[
+  {
+    "key": "attention-1",
+    "series": "Why your attention drifts",
+    "topic": "Psychology",
+    "title": "The ping you never opened",
+    "scene": "A banner flashes while Riya edits a paragraph. She dismisses it, then reads the paragraph again to find her place.",
+    "body": "An interruption can pull attention toward a second task even when you leave the message unopened.",
+    "take": "What would you change for your next ten-minute reading session?",
+    "response": "Try hiding previews during the session. Count how often you have to find your place again.",
+    "source": "MindStash Originals · Why your attention drifts · 1/5",
+    "art": 1
+  },
+  {
+    "key": "attention-2",
+    "series": "Why your attention drifts",
+    "topic": "Psychology",
+    "title": "Leave a breadcrumb",
+    "scene": "A colleague calls halfway through a calculation. After lunch the numbers are still there, but the reason for the last line has vanished.",
+    "body": "Resuming work involves reconstructing what you intended to do next. A specific note can preserve that intention.",
+    "take": "Leave a restart note for something you are doing today.",
+    "response": "Try ‘compare March against the revised February total’. It names both the action and its inputs.",
+    "source": "MindStash Originals · Why your attention drifts · 2/5",
+    "art": 2
+  },
+  {
+    "key": "attention-3",
+    "series": "Why your attention drifts",
+    "topic": "Psychology",
+    "title": "The cup beside the kettle",
+    "scene": "Every morning the kettle clicks off and Arun reaches for his phone. One evening he puts his sketchbook where his phone usually sits.",
+    "body": "A familiar setting can cue a familiar action. Moving one object gives a different action a chance to come first.",
+    "take": "Choose one cue you encounter without setting an alarm.",
+    "response": "When the kettle clicks, draw one object on the counter. The click identifies a moment you can recognise.",
+    "source": "MindStash Originals · Why your attention drifts · 3/5",
+    "art": 3
+  },
+  {
+    "key": "attention-4",
+    "series": "Why your attention drifts",
+    "topic": "Psychology",
+    "title": "Knowing the page by sight",
+    "scene": "Nina recognises every sentence on a slide. When a friend asks for the main point, she remembers the layout but struggles to explain it.",
+    "body": "Familiarity and recall are different tasks. Removing the page lets you check what you can reconstruct.",
+    "take": "Close this card and explain the difference in one sentence.",
+    "response": "Recognising a route on a map and giving directions from memory make different demands. Try both.",
+    "source": "MindStash Originals · Why your attention drifts · 4/5",
+    "art": 4
+  },
+  {
+    "key": "attention-5",
+    "series": "Why your attention drifts",
+    "topic": "Psychology",
+    "title": "Run a small attention experiment",
+    "scene": "Two evenings feel equally busy. On one, Dev leaves his phone on the desk. On the other, he puts it by the door and reads the same length of time.",
+    "body": "Changing one condition and choosing an observable outcome makes a personal experiment easier to interpret.",
+    "take": "What would you count in a repeat of this experiment?",
+    "response": "Count unplanned phone checks during twenty minutes. Repeat across several evenings before drawing a conclusion.",
+    "source": "MindStash Originals · Why your attention drifts · 5/5",
+    "art": 5
+  },
+  {
+    "key": "send-1",
+    "series": "What happens when you tap Send",
+    "topic": "Technology",
+    "title": "A message before the network",
+    "scene": "On a train, Tara taps Send. Her message appears immediately with a small pending mark, even though the train is underground.",
+    "body": "An app can persist an outgoing message locally before attempting delivery. A pending state represents work the device still owes.",
+    "take": "When would you clear the pending mark?",
+    "response": "Wait for the acknowledgement your app defines. Drawing a bubble on screen only confirms a local change.",
+    "source": "MindStash Originals · What happens when you tap Send · 1/5",
+    "art": 3
+  },
+  {
+    "key": "send-2",
+    "series": "What happens when you tap Send",
+    "topic": "Technology",
+    "title": "The missing acknowledgement",
+    "scene": "The train emerges from a tunnel. A server accepts Tara’s message, but the connection drops before its reply reaches her phone.",
+    "body": "A timeout leaves the outcome uncertain. Both an undelivered request and a lost acknowledgement can look identical to the sender.",
+    "take": "What can Tara’s phone honestly display after a timeout?",
+    "response": "An unconfirmed state fits both possibilities. Declaring delivery or permanent failure would require more evidence.",
+    "source": "MindStash Originals · What happens when you tap Send · 2/5",
+    "art": 4
+  },
+  {
+    "key": "send-3",
+    "series": "What happens when you tap Send",
+    "topic": "Technology",
+    "title": "One message, two attempts",
+    "scene": "Tara reconnects. Her phone sends the same message again, including the identifier it generated before the first attempt.",
+    "body": "A service can remember a message identifier and recognise a retry. That lets repeated submissions have one visible effect.",
+    "take": "Should the retry receive a fresh message identifier?",
+    "response": "Reuse the original identifier for the retry. Give a genuinely new message its own ID, even if its text is identical.",
+    "source": "MindStash Originals · What happens when you tap Send · 3/5",
+    "art": 5
+  },
+  {
+    "key": "send-4",
+    "series": "What happens when you tap Send",
+    "topic": "Technology",
+    "title": "Read the delivery receipt",
+    "scene": "The service accepts Tara’s message while her friend’s phone is switched off. Hours later the phone reconnects and fetches it.",
+    "body": "Accepted, delivered to a device, and opened describe different events. The meaning of a receipt depends on which event the app records.",
+    "take": "What evidence would justify a delivered-to-device label?",
+    "response": "An acknowledgement from the receiving device is stronger evidence than a successful upload to the service.",
+    "source": "MindStash Originals · What happens when you tap Send · 4/5",
+    "art": 6
+  },
+  {
+    "key": "send-5",
+    "series": "What happens when you tap Send",
+    "topic": "Technology",
+    "title": "Two screens disagree",
+    "scene": "Tara archives a conversation on her laptop. Her offline phone still shows it in the inbox. Both screens are showing their latest local information.",
+    "body": "Replicas can temporarily diverge. Catching up requires exchanging changes and deciding what to do if both copies changed.",
+    "take": "What if the phone also changed the conversation while offline?",
+    "response": "Give the two operations identifiable versions. A stated conflict rule makes the result predictable when they meet.",
+    "source": "MindStash Originals · What happens when you tap Send · 5/5",
+    "art": 7
+  }
+]);
+    cards.push(...[
+  {
+    "key": "original-1-1",
+    "series": "Read a chart",
+    "topic": "Science",
+    "title": "Check the baseline",
+    "scene": "Two bars on a chart look wildly different. Their labels say 98 and 100.",
+    "body": "The vertical scale sets the visual distance between values. A cropped bar axis can make a small gap look large.",
+    "take": "How could you show the difference more clearly?",
+    "response": "Show the values alongside the chart and draw bars from zero when length represents size.",
+    "source": "MindStash Originals · Read a chart · 1/4",
+    "art": 1
+  },
+  {
+    "key": "original-1-2",
+    "series": "Read a chart",
+    "topic": "Science",
+    "title": "Find the denominator",
+    "scene": "Two schools report ten bicycle commuters each. One has fifty pupils and the other five hundred.",
+    "body": "A count and a share answer different questions. The denominator tells you which population a share describes.",
+    "take": "Which school has the larger cycling share?",
+    "response": "Ten out of fifty is one fifth. Ten out of five hundred is one fiftieth.",
+    "source": "MindStash Originals · Read a chart · 2/4",
+    "art": 2
+  },
+  {
+    "key": "original-1-3",
+    "series": "Read a chart",
+    "topic": "Science",
+    "title": "Read the interval",
+    "scene": "A shop sells 90 drinks in March and 30 on a sunny Saturday. Saturday sounds like the quieter period.",
+    "body": "Totals depend on the time window. Compare like intervals before interpreting the difference.",
+    "take": "Which extra number would make the comparison fairer?",
+    "response": "Find the March total per open day, then compare Saturday with other Saturdays.",
+    "source": "MindStash Originals · Read a chart · 3/4",
+    "art": 3
+  },
+  {
+    "key": "original-1-4",
+    "series": "Read a chart",
+    "topic": "Science",
+    "title": "Look for missing days",
+    "scene": "A weather diary lists a week of clear skies. Two entries are blank because the observer was away.",
+    "body": "Missing observations carry uncertainty. Treating a blank as a measured zero can change a result.",
+    "take": "How would you label the blanks?",
+    "response": "Mark them as missing and report the number of days actually observed.",
+    "source": "MindStash Originals · Read a chart · 4/4",
+    "art": 4
+  },
+  {
+    "key": "original-2-1",
+    "series": "Learn a difficult idea",
+    "topic": "Learning",
+    "title": "Pick a counterexample",
+    "scene": "Sam thinks every four-sided shape is a square. A long envelope sits on his desk.",
+    "body": "A counterexample tests the boundary of a rule. One valid exception can overturn a universal claim.",
+    "take": "What feature does the envelope lack?",
+    "response": "Its sides need not all be equal. Four sides alone cannot establish that a shape is square.",
+    "source": "MindStash Originals · Learn a difficult idea · 1/4",
+    "art": 2
+  },
+  {
+    "key": "original-2-2",
+    "series": "Learn a difficult idea",
+    "topic": "Learning",
+    "title": "Explain the middle step",
+    "scene": "A recipe says the sauce thickens after heating. Noor can recite the steps but cannot explain why one matters.",
+    "body": "Explaining a transition can reveal where understanding gives way to memorisation.",
+    "take": "What could Noor ask about the heating step?",
+    "response": "Ask what change she should observe and what would happen if she stopped early.",
+    "source": "MindStash Originals · Learn a difficult idea · 2/4",
+    "art": 3
+  },
+  {
+    "key": "original-2-3",
+    "series": "Learn a difficult idea",
+    "topic": "Learning",
+    "title": "Compare two cases",
+    "scene": "A learner studies one polite email and copies its greeting into every message.",
+    "body": "Comparing examples can reveal which features depend on the situation and which carry across cases.",
+    "take": "Which second email would be informative?",
+    "response": "Try one to a close colleague. Compare the request, greeting and level of context.",
+    "source": "MindStash Originals · Learn a difficult idea · 3/4",
+    "art": 4
+  },
+  {
+    "key": "original-2-4",
+    "series": "Learn a difficult idea",
+    "topic": "Learning",
+    "title": "Make a retrieval cue",
+    "scene": "Lea knows a word when it appears in her vocabulary list but struggles during conversation.",
+    "body": "A practice cue should resemble the situation in which you want to recall an answer.",
+    "take": "Design a cue for ordering breakfast.",
+    "response": "Start with the situation and say the request aloud before looking at the phrase.",
+    "source": "MindStash Originals · Learn a difficult idea · 4/4",
+    "art": 5
+  },
+  {
+    "key": "original-3-1",
+    "series": "Small design decisions",
+    "topic": "Technology",
+    "title": "Name the action",
+    "scene": "A settings screen asks Rui to press OK. He cannot tell whether it will save a draft or publish it.",
+    "body": "A button label can communicate the consequence of an action before the user commits.",
+    "take": "What label fits a private draft?",
+    "response": "Save draft tells Rui what happens and avoids implying publication.",
+    "source": "MindStash Originals · Small design decisions · 1/4",
+    "art": 3
+  },
+  {
+    "key": "original-3-2",
+    "series": "Small design decisions",
+    "topic": "Technology",
+    "title": "Show what changed",
+    "scene": "A reader taps a bookmark twice because nothing visible happens on the first tap.",
+    "body": "Visible state gives feedback and can prevent accidental reversal of an action.",
+    "take": "How could a saved state be communicated?",
+    "response": "Change the label to Saved and expose the pressed state to assistive technology.",
+    "source": "MindStash Originals · Small design decisions · 2/4",
+    "art": 4
+  },
+  {
+    "key": "original-3-3",
+    "series": "Small design decisions",
+    "topic": "Technology",
+    "title": "Keep the way back",
+    "scene": "A learner opens a glossary halfway down a lesson. Closing it sends her to the top of the page.",
+    "body": "Returning people to their place preserves context after a short detour.",
+    "take": "Where should keyboard focus go?",
+    "response": "Return it to the glossary trigger when that element still exists.",
+    "source": "MindStash Originals · Small design decisions · 3/4",
+    "art": 5
+  },
+  {
+    "key": "original-3-4",
+    "series": "Small design decisions",
+    "topic": "Technology",
+    "title": "Give errors a next step",
+    "scene": "An upload stops with a message saying only Failed. The user tries the same file again.",
+    "body": "A useful failure message tells someone what happened and which change is likely to help.",
+    "take": "What should a size-limit message include?",
+    "response": "State the maximum size and suggest a smaller file. Keep any other form entries intact.",
+    "source": "MindStash Originals · Small design decisions · 4/4",
+    "art": 6
+  },
+  {
+    "key": "original-4-1",
+    "series": "Think about memory",
+    "topic": "Psychology",
+    "title": "Separate confidence from evidence",
+    "scene": "A witness vividly recalls a red folder. A dated photograph shows a blue one.",
+    "body": "Confidence describes a feeling about a memory. Independent records offer another way to check a detail.",
+    "take": "What record could settle a meeting date?",
+    "response": "Check the invitation and attendance notes, then distinguish the scheduled date from the actual date.",
+    "source": "MindStash Originals · Think about memory · 1/4",
+    "art": 4
+  },
+  {
+    "key": "original-4-2",
+    "series": "Think about memory",
+    "topic": "Psychology",
+    "title": "Group related details",
+    "scene": "Min tries to remember nine groceries as nine separate stops. At the shop she groups them by aisle.",
+    "body": "Grouping related items can reduce how many separate cues you need to manage.",
+    "take": "How might you group a travel checklist?",
+    "response": "Separate documents, clothing and chargers. Check each group before closing the bag.",
+    "source": "MindStash Originals · Think about memory · 2/4",
+    "art": 5
+  },
+  {
+    "key": "original-4-3",
+    "series": "Think about memory",
+    "topic": "Psychology",
+    "title": "Use a landmark",
+    "scene": "A visitor forgets the office number but recognises the mural beside its door.",
+    "body": "A distinctive cue can help retrieve information learned in the same context.",
+    "take": "How could you remember where you parked?",
+    "response": "Record the floor and a distinctive nearby sign before walking away.",
+    "source": "MindStash Originals · Think about memory · 3/4",
+    "art": 6
+  },
+  {
+    "key": "original-4-4",
+    "series": "Think about memory",
+    "topic": "Psychology",
+    "title": "Make forgetting visible",
+    "scene": "On Monday a poem feels effortless. On Friday only its opening comes to mind.",
+    "body": "A delayed check reveals what remains available after immediate familiarity fades.",
+    "take": "When could you try recalling today’s idea?",
+    "response": "Choose a later moment and recall the idea before opening the original.",
+    "source": "MindStash Originals · Think about memory · 4/4",
+    "art": 7
+  },
+  {
+    "key": "original-5-1",
+    "series": "Everyday networks",
+    "topic": "Technology",
+    "title": "Addresses and names",
+    "scene": "A café changes location but keeps its name. A visitor using the old address arrives at an empty shop.",
+    "body": "A network name and a network address serve different roles. A name lookup supplies an address that can change.",
+    "take": "Why can an old lookup cause trouble?",
+    "response": "A cached address may point to the previous destination until the cache refreshes.",
+    "source": "MindStash Originals · Everyday networks · 1/4",
+    "art": 5
+  },
+  {
+    "key": "original-5-2",
+    "series": "Everyday networks",
+    "topic": "Technology",
+    "title": "Latency on a call",
+    "scene": "Two people can stream high-quality video yet keep talking over each other in a call.",
+    "body": "Capacity and delay describe different properties. A large transfer can be efficient even when conversation feels slow.",
+    "take": "Which measurement matters for conversational pauses?",
+    "response": "Measure round-trip delay as well as available bandwidth.",
+    "source": "MindStash Originals · Everyday networks · 2/4",
+    "art": 6
+  },
+  {
+    "key": "original-5-3",
+    "series": "Everyday networks",
+    "topic": "Technology",
+    "title": "Cache the repeat trip",
+    "scene": "The same logo appears on every page. Loading a full copy each time makes browsing slower.",
+    "body": "A cache reuses a stored response while it remains suitable. Freshness rules help decide when to check again.",
+    "take": "What if the designer changes the logo?",
+    "response": "A versioned asset address lets the browser request the new image while reusing unchanged files.",
+    "source": "MindStash Originals · Everyday networks · 3/4",
+    "art": 7
+  },
+  {
+    "key": "original-5-4",
+    "series": "Everyday networks",
+    "topic": "Technology",
+    "title": "Put a bound on waiting",
+    "scene": "A feed request hangs while the rest of a reading app remains usable.",
+    "body": "A time limit gives the interface a point at which to offer recovery. It does not establish what happened remotely.",
+    "take": "What could the feed show after waiting?",
+    "response": "Keep cached stories visible and offer a retry with an honest status message.",
+    "source": "MindStash Originals · Everyday networks · 4/4",
+    "art": 0
+  },
+  {
+    "key": "original-6-1",
+    "series": "Practice creative observation",
+    "topic": "Creativity",
+    "title": "Describe before naming",
+    "scene": "Two artists sketch a chair. One draws the symbol she knows; the other notices a leg partly hidden behind a bag.",
+    "body": "Describing visible relationships can interrupt assumptions about a familiar object.",
+    "take": "What shape is the space between two chair legs?",
+    "response": "Look at the empty outline and sketch it before drawing the chair itself.",
+    "source": "MindStash Originals · Practice creative observation · 1/4",
+    "art": 6
+  },
+  {
+    "key": "original-6-2",
+    "series": "Practice creative observation",
+    "topic": "Creativity",
+    "title": "Change one constraint",
+    "scene": "A team has a dozen ideas for a poster and cannot choose. Someone proposes using only two colours.",
+    "body": "A constraint narrows the search and makes differences easier to evaluate.",
+    "take": "What constraint could help a first draft?",
+    "response": "Try a simple rule such as a single image and a ten-word headline. Judge the result against the purpose.",
+    "source": "MindStash Originals · Practice creative observation · 2/4",
+    "art": 7
+  },
+  {
+    "key": "original-6-3",
+    "series": "Practice creative observation",
+    "topic": "Creativity",
+    "title": "Borrow a structure",
+    "scene": "A teacher notices how a museum map offers a short route and a longer detour.",
+    "body": "A useful analogy can transfer a structure between settings while leaving the surface details behind.",
+    "take": "How could a lesson use the map idea?",
+    "response": "Provide a short main explanation and optional worked examples for readers who want depth.",
+    "source": "MindStash Originals · Practice creative observation · 3/4",
+    "art": 0
+  },
+  {
+    "key": "original-6-4",
+    "series": "Practice creative observation",
+    "topic": "Creativity",
+    "title": "Collect variations",
+    "scene": "Four signs all direct people toward the same exit. One is clear even from across the station.",
+    "body": "Comparing variations helps isolate features that affect a reader’s experience.",
+    "take": "Which feature would you vary first?",
+    "response": "Keep wording and placement constant, then change contrast and compare legibility.",
+    "source": "MindStash Originals · Practice creative observation · 4/4",
+    "art": 1
+  },
+  {
+    "key": "original-7-1",
+    "series": "Make fair comparisons",
+    "topic": "Science",
+    "title": "Test one change",
+    "scene": "A baker changes oven temperature and flour together. The loaf rises higher.",
+    "body": "Changing several factors at once makes it difficult to attribute an effect to one of them.",
+    "take": "What would you hold steady next time?",
+    "response": "Keep flour, dough mass and proof time steady while varying oven temperature.",
+    "source": "MindStash Originals · Make fair comparisons · 1/4",
+    "art": 7
+  },
+  {
+    "key": "original-7-2",
+    "series": "Make fair comparisons",
+    "topic": "Science",
+    "title": "Notice selection",
+    "scene": "A club asks its most active members why attendance is high. People who stopped coming are absent.",
+    "body": "Who answers a question shapes the picture you get. Missing groups may have systematically different experiences.",
+    "take": "Whom would you invite into a follow-up?",
+    "response": "Include people who attended once and those who left, with an easy way to respond.",
+    "source": "MindStash Originals · Make fair comparisons · 2/4",
+    "art": 0
+  },
+  {
+    "key": "original-7-3",
+    "series": "Make fair comparisons",
+    "topic": "Science",
+    "title": "Repeat the measurement",
+    "scene": "One morning a bus arrives seven minutes early. A commuter considers leaving earlier every day.",
+    "body": "A single observation provides little information about ordinary variation.",
+    "take": "What pattern would help the decision?",
+    "response": "Record arrival times on several comparable weekdays and note disruptions separately.",
+    "source": "MindStash Originals · Make fair comparisons · 3/4",
+    "art": 1
+  },
+  {
+    "key": "original-7-4",
+    "series": "Make fair comparisons",
+    "topic": "Science",
+    "title": "Distinguish prediction from cause",
+    "scene": "Umbrella sales and wet pavements rise together. Selling an extra umbrella leaves the pavement unchanged.",
+    "body": "Two variables can move together because both respond to a third condition.",
+    "take": "What condition links the observations?",
+    "response": "Rain can lead to both purchases and wet streets. Changing purchases alone need not affect the street.",
+    "source": "MindStash Originals · Make fair comparisons · 4/4",
+    "art": 2
+  },
+  {
+    "key": "original-8-1",
+    "series": "Make plans you can use",
+    "topic": "Psychology",
+    "title": "Specify the moment",
+    "scene": "After a busy week Abi writes exercise more on a note. No particular moment signals when to begin.",
+    "body": "A specific cue and action turn an intention into a plan you can recognise in daily life.",
+    "take": "Choose a cue you actually encounter.",
+    "response": "After putting away lunch, walk to the end of the street. Adapt the action to the time available.",
+    "source": "MindStash Originals · Make plans you can use · 1/4",
+    "art": 0
+  },
+  {
+    "key": "original-8-2",
+    "series": "Make plans you can use",
+    "topic": "Psychology",
+    "title": "Name the obstacle",
+    "scene": "A learner plans to read on the train. Each morning the connection drops before her article opens.",
+    "body": "Anticipating a common obstacle lets you prepare a response while the decision is still easy.",
+    "take": "What could she prepare the night before?",
+    "response": "Save an offline copy and check that it opens without a connection.",
+    "source": "MindStash Originals · Make plans you can use · 2/4",
+    "art": 1
+  },
+  {
+    "key": "original-8-3",
+    "series": "Make plans you can use",
+    "topic": "Psychology",
+    "title": "Choose a stopping rule",
+    "scene": "A writer keeps adjusting the opening sentence and never reaches the second paragraph.",
+    "body": "A stopping rule can protect time for the rest of a task when improvements become hard to judge.",
+    "take": "What rule would suit a first draft?",
+    "response": "Once the sentence states the point clearly, move on and leave polishing for revision.",
+    "source": "MindStash Originals · Make plans you can use · 3/4",
+    "art": 2
+  },
+  {
+    "key": "original-8-4",
+    "series": "Make plans you can use",
+    "topic": "Psychology",
+    "title": "Review the plan",
+    "scene": "Leo misses three practice sessions and concludes the plan was hopeless. His diary shows all three overlapped with travel.",
+    "body": "A missed action can reveal a mismatch between a routine and its context. Revising the cue may be more useful than repeating the same promise.",
+    "take": "What would you change for travel days?",
+    "response": "Tie a shorter session to an event that still happens while travelling.",
+    "source": "MindStash Originals · Make plans you can use · 4/4",
+    "art": 3
+  }
+]);
     const tabNames = ["Today","Explore","Library","Review","You"];
     const topicNames = ["Technology","Learning","Psychology","Science","Creativity"];
     function readList(name, fallback) {
@@ -659,6 +1167,9 @@
       const score = card => Number(!explored.has(card.key))*2 + Number(savedTopics.has(card.topic)) - Number(disliked.has(card.key))*6;
       const ranked = [...active].sort((left,right)=>score(right)-score(left));
       let rows = '<section class="rail-section" id="book-shelf"></section><section class="rail-section"><h2>New for today</h2><div id="daily-reading" aria-live="polite">Finding today’s reading…</div></section>';
+      for (const series of [...new Set(active.map(card => card.series).filter(Boolean))].slice(0,2)) {
+        rows += rail("series-"+cards.find(card => card.series === series).key,series,"",active.filter(card => card.series === series));
+      }
       for (const topic of ["Psychology","Technology"]) {
         rows += rail("topic-"+topic.toLowerCase(),topic,"",ranked.filter(card=>card.topic===topic));
       }
