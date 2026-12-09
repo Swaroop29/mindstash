@@ -489,6 +489,18 @@ function librarySearch(docs) {
   panel.append(heading,input,search,results);
   return panel;
 }
+async function limitedResponseText(response,limit) {
+  const reader = response.body.getReader(), chunks = [];
+  let size = 0;
+  while (true) {
+    const {done,value} = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > limit) {await reader.cancel();throw Error("The source exceeds the download size limit.");}
+    chunks.push(value);
+  }
+  return new Blob(chunks).text();
+}
 function importArticleUrl() {
   const details = document.createElement("details"), summary = document.createElement("summary");
   summary.textContent = "Import article from URL";
@@ -512,15 +524,7 @@ function importArticleUrl() {
       if (!response.ok || !response.body) throw Error("This source could not be downloaded.");
       const type = response.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase();
       if (!["text/html","text/plain","text/markdown"].includes(type)) throw Error("Choose an HTML, plain text or Markdown article.");
-      const stream = response.body.getReader(), chunks = [];
-      let length = 0;
-      while (true) {
-        const {done,value} = await stream.read(); if (done) break;
-        length += value.length;
-        if (length > 1000000) {abort.abort();throw Error("Choose an article smaller than 1 MB.");}
-        chunks.push(value);
-      }
-      let text = await new Blob(chunks).text(), title = url.pathname.split("/").filter(Boolean).at(-1) || url.hostname;
+      let text = await limitedResponseText(response,1000000), title = url.pathname.split("/").filter(Boolean).at(-1) || url.hostname;
       if (type === "text/html") {
         // Template content stays inert, including images and embedded frames.
         const template = document.createElement("template"); template.innerHTML = text;
@@ -680,32 +684,51 @@ function discoverPanel() {
   const section = document.createElement("section");
   const title = document.createElement("h2"); title.textContent = "Discover articles";
   const output = document.createElement("div"); output.setAttribute("aria-live","polite");
-  const load = action("Find NASA news releases", async () => {
-    load.disabled = true; output.textContent = "Checking NASA’s news feed…";
+  const address = document.createElement("input");address.type="url";address.className="search-field";
+  address.placeholder="https://…";address.setAttribute("aria-label","Public RSS or Atom feed URL");
+  async function showFeed(nasa) {
+    load.disabled=custom.disabled=true;
+    output.textContent="Checking the feed…";
     try {
-      const response = await fetch("/api/discover/nasa");
-      if (!response.ok) throw Error();
-      const xml = new DOMParser().parseFromString(await response.text(),"application/xml");
-      const list = document.createElement("ul");
-      for (const item of [...xml.querySelectorAll("item")].slice(0,10)) {
-        const title = item.querySelector("title")?.textContent;
-        let url; try { url = new URL(item.querySelector("link")?.textContent); } catch { continue; }
-        if (!title || url.protocol !== "https:" || !["nasa.gov","www.nasa.gov"].includes(url.hostname)) continue;
-        const row = document.createElement("li"); const link = document.createElement("a");
-        link.href = url.href; link.textContent = title; link.target = "_blank"; link.rel = "noopener noreferrer";
-        row.append(link, action("Save source", async () => {
+      const url = nasa ? new URL("/api/discover/nasa",location.href) : new URL(address.value.trim());
+      if (!nasa && (url.protocol!=="https:" || url.username || url.password)) throw Error("Enter a public HTTPS feed URL.");
+      const response=await fetch(url,{redirect:"error",credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(12000)});
+      if (!response.ok || !response.body) throw Error("Feed unavailable.");
+      const xml=new DOMParser().parseFromString(await limitedResponseText(response,2000000),"application/xml");
+      if (xml.querySelector("parsererror") || !["rss","feed","rdf"].includes(xml.documentElement.localName.toLowerCase())) throw Error("Choose a valid RSS or Atom feed.");
+      const list=document.createElement("ul"), seen=new Set();
+      for (const item of xml.querySelectorAll("item,entry")) {
+        const title=item.querySelector("title")?.textContent.trim();
+        const linkNode=item.querySelector('link[rel="alternate"],link:not([rel])');
+        const href=linkNode?.getAttribute("href") || linkNode?.textContent.trim();
+        if (!title || !href) continue;
+        let target;try {target=new URL(href,nasa?"https://www.nasa.gov/":url);} catch {continue;}
+        if (target.protocol!=="https:" || target.username || target.password ||
+            (nasa && !["nasa.gov","www.nasa.gov"].includes(target.hostname))) continue;
+        target.hash="";
+        if(seen.has(target.href)) continue;seen.add(target.href);
+        const row=document.createElement("li"),link=document.createElement("a");
+        link.href=target.href;link.textContent=title;link.target="_blank";link.rel="noopener noreferrer";
+        const save=action("Save source",async()=>{
+          save.disabled=true;
           try {
-            const file = new File([title+"\n\nSource: "+url.href],title,{type:"text/plain"});
-            await documentOperation("readwrite",store => store.put({id:url.href,name:title,pdf:false,file,sourceUrl:url.href,linkOnly:true}));
-            announce("Source saved to Library");
-          } catch { announce("Could not save source"); }
-        })); list.append(row);
+            const file=new File([title+"\n\nSource: "+target.href],title,{type:"text/plain"});
+            await documentOperation("readwrite",store=>store.put({id:target.href,name:title,file,pdf:false,sourceUrl:target.href,linkOnly:true}));
+            save.textContent="Saved";announce("Source saved to Library");
+          } catch {save.disabled=false;announce("Could not save source");}
+        });
+        row.append(link,save);list.append(row);
+        if(list.childElementCount===10) break;
       }
-      output.replaceChildren(list); if (!list.children.length) output.textContent = "No articles available.";
-    } catch { output.textContent = "Could not load the feed. Try again when online."; }
-    finally { load.disabled = false; }
-  });
-  section.append(title,load,output); return section;
+      output.replaceChildren(list);if(!list.childElementCount) output.textContent="No HTTPS articles found in this feed.";
+    } catch(error) {output.textContent=error.name==="TypeError"?"Could not read this feed. Check its URL, browser permissions and connection.":error.message;}
+    finally {load.disabled=custom.disabled=false;}
+  }
+  const custom=action("Read feed",()=>showFeed(false));
+  const load=action("Find NASA news releases",()=>showFeed(true));
+  section.append(title,address,custom);
+  if (!document.documentElement.hasAttribute("data-static")) section.append(load);
+  section.append(output);return section;
 }
 let batchActive = false;
 function dailyIdeas(docs) {

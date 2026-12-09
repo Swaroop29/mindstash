@@ -1241,7 +1241,7 @@
       if (tab==="Explore") {
         document.getElementById("search").value = query;
         screen.querySelector(".page").append(suggestedTopics());
-        if (!document.documentElement.hasAttribute("data-static")) screen.querySelector(".page").append(discoverPanel());
+        screen.querySelector(".page").append(discoverPanel());
         renderResults();
       }
       if (tab==="Review") renderDue();
