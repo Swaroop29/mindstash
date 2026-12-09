@@ -29,8 +29,16 @@ async function run() {
     await a.getByRole("button",{name:"Create pairing code"}).click();
     await a.waitForFunction(()=>document.querySelector('[aria-label="Private pairing code"]').value.length===64);
     await b.getByLabel("Private pairing code").fill(await a.getByLabel("Private pairing code").inputValue());
+    await a.evaluate(()=>{
+      writeList("atomic-habits-lessons",[0,1]);
+      writeList("reviews",[["first-step",{due:"2027-01-02",interval:3}]]);
+      writeList("collections",[["Plans / Friday",["first-step"]]]);
+    });
     await note(a,"Original"); await sync(a); await sync(b);
     assert.equal(await b.evaluate(()=>readList("notes",[])[0][1]),"Original");
+    assert.deepEqual(await b.evaluate(()=>readList("atomic-habits-lessons",[])),[0,1]);
+    assert.deepEqual(await b.evaluate(()=>readList("collections",[])),[["Plans / Friday",["first-step"]]]);
+    assert.equal(await b.evaluate(()=>readList("reviews",[])[0][1].interval),3);
     await b.context().setOffline(true); await note(b,"Phone edit"); await sync(b);
     assert.equal(await b.evaluate(()=>readList("notes",[])[0][1]),"Phone edit");
     await note(a,"Laptop edit"); await sync(a); await b.context().setOffline(false);

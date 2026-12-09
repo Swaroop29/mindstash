@@ -1187,7 +1187,7 @@ function readingSyncControls() {
   const keyField=document.createElement("input"); keyField.type="password"; keyField.autocomplete="off"; keyField.maxLength=64;
   keyField.className="search-field"; keyField.setAttribute("aria-label","Private pairing code");
   keyField.value=readList("sync-key",[])[0] || "";
-  const help=document.createElement("p"); help.textContent="Use the same private pairing code on both devices. Sync includes notes and saves for built-in ideas. Imported ideas and documents use the backup controls.";
+  const help=document.createElement("p"); help.textContent="Use the same private pairing code on both devices. Your notes, collections, streak, reviews, book progress and saved built-in ideas travel together. Imported ideas and documents use the backup controls.";
   const conflicts=document.createElement("div");
   const call=async request=>{
     const response=await fetch("/api/sync",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request),signal:AbortSignal.timeout(15000)});
@@ -1196,10 +1196,38 @@ function readingSyncControls() {
     return result;
   };
   const known=new Map(cards.filter(card=>!card.key.startsWith("personal-")).map(card=>[card.key,card]));
+  const listFields = ["seen","reading-days","series-finished","less-like-this",...books.map(book=>book.id+"-lessons")];
+  function validMember(field,value) {
+    if (field==="reading-days") return /^\d{4}-\d{2}-\d{2}$/.test(value);
+    const book=books.find(item=>item.id+"-lessons"===field);
+    if (book) return Number.isInteger(value) && value>=0 && value<book.lessons.length;
+    return known.has(value);
+  }
+  // Encode path components separately so collection names and card IDs can contain punctuation.
+  function entity(id) {
+    const [type,...parts]=id.split("/");
+    if (["note","saved","review"].includes(type) && parts.length===1 && known.has(parts[0])) return {type,key:parts[0],title:known.get(parts[0]).title};
+    if (type==="member" && parts.length===2 && listFields.includes(parts[0])) {
+      const [field,encoded]=parts;
+      let value;try {value=JSON.parse(decodeURIComponent(encoded));} catch {return;}
+      if (validMember(field,value)) return {type,field,value,title:field};
+    }
+    if (type==="collection" && parts.length===1) {
+      let name;try {name=decodeURIComponent(parts[0]);} catch {return;}
+      if(name && name.length<=80) return {type,key:name,title:name};
+    }
+  }
   function snapshot() {
     const entries=[];
     for(const key of readList("saved",[])) if(known.has(key)) entries.push(["saved/"+key,"1"]);
     for(const [key,note] of readList("notes",[])) if(known.has(key)) entries.push(["note/"+key,note]);
+    for(const field of listFields) for(const value of readList(field,[])) {
+      if(validMember(field,value)) entries.push(["member/"+field+"/"+encodeURIComponent(JSON.stringify(value)),"1"]);
+    }
+    for(const [key,review] of readList("reviews",[])) if(known.has(key)) entries.push(["review/"+key,JSON.stringify(review)]);
+    for(const [name,members] of readList("collections",[])) {
+      entries.push(["collection/"+encodeURIComponent(name),JSON.stringify(members.filter(k=>known.has(k)).sort())]);
+    }
     return Object.fromEntries(entries);
   }
   const create=action("Create pairing code",async()=>{
@@ -1222,8 +1250,8 @@ function readingSyncControls() {
       const previous=readList("sync-base",[]), base=previous[0]===key ? previous[1] || {} : {};
       const merged={...remote.state};
       for(const id of new Set([...Object.keys(base),...Object.keys(local),...Object.keys(remote.state)])){
-        const prefix=id.startsWith("note/")?"note/":id.startsWith("saved/")?"saved/":"";
-        if (!prefix || !known.has(id.slice(prefix.length))) continue;
+        const record=entity(id);
+        if (!record) continue;
         const a=local[id], b=remote.state[id], old=base[id];
         let value;
         if (a===b || b===old) value=a;
@@ -1232,7 +1260,7 @@ function readingSyncControls() {
           const signature=JSON.stringify([key,id,a,b]), answer=resolutions.get(signature);
           if (!answer) {
             const field=document.createElement("fieldset"), legend=document.createElement("legend");
-            legend.textContent=known.get(id.slice(prefix.length)).title;
+            legend.textContent=record.title;
             field.append(legend);
             for(const [label,side,content] of [["This device","local",a],["Synced copy","remote",b]]) {
               const line=document.createElement("label"), radio=document.createElement("input");
@@ -1254,6 +1282,24 @@ function readingSyncControls() {
         if(id.startsWith("note/") && known.has(id.slice(5))) notePairs.push([id.slice(5),value]);
       }
       const changes = {saved:savedKeys,notes:notePairs,"sync-key":[key],"sync-base":[key,merged]};
+      for(const field of listFields) changes[field]=readList(field,[]).filter(value=>!validMember(field,value));
+      const reviewPairs=readList("reviews",[]).filter(([key])=>!known.has(key));
+      const collectionMap=new Map(readList("collections",[]).map(([name,members])=>[name,members.filter(k=>!known.has(k))]).filter(([,members])=>members.length));
+      for(const [id,value] of Object.entries(merged)) {
+        const record=entity(id);
+        if(record?.type==="member" && value==="1") changes[record.field].push(record.value);
+        if(record?.type==="review") {
+          const review=JSON.parse(value);
+          if (!review || typeof review.due!=="string" || !Number.isInteger(review.interval)) throw Error("Invalid synced review.");
+          reviewPairs.push([record.key,review]);
+        }
+        if(record?.type==="collection") {
+          const members=JSON.parse(value);
+          if (!Array.isArray(members) || !members.every(k=>typeof k==="string")) throw Error("Invalid synced collection.");
+          collectionMap.set(record.key,[...(collectionMap.get(record.key)||[]),...members.filter(k=>known.has(k))]);
+        }
+      }
+      changes.reviews=reviewPairs;changes.collections=[...collectionMap];
       const previousValues = new Map();
       try {
         for (const [field,value] of Object.entries(changes)) {
@@ -1268,6 +1314,10 @@ function readingSyncControls() {
       }
       notes.clear();notePairs.forEach(([k,v])=>notes.set(k,v));
       saved.clear();restoreCards("saved").forEach(i=>saved.add(i));
+      groups.clear();collectionMap.forEach((members,name)=>groups.set(name,members));
+      reviews.clear();reviewPairs.forEach(([id,value])=>reviews.set(id,value));
+      seen.clear();restoreCards("seen").forEach(i=>seen.add(i));
+      readingDays.clear();changes["reading-days"].forEach(day=>readingDays.add(day));refreshStreakButton();
       resolutions.clear();keyField.type="password";reveal.textContent="Show code";status.textContent="Notes and saved ideas synced.";
     } catch(error){status.textContent=error.message || "Could not sync. Retry when connected.";} finally{sync.disabled=false;}
   });

@@ -73,7 +73,7 @@ Today features Psychology and Technology shelves. New for today uses public Cros
 
 On the laptop open You → Sync notes and saved ideas, create a private pairing code and select Sync now. Enter the same code on the other browser profile using the same server. The endpoint accepts same-origin localhost requests through a loopback connection. An authorized Android device can reach that origin using Android platform-tools with `adb reverse tcp:8766 tcp:8766` and opening http://localhost:8766 on the phone. The existing Wi-Fi address uses a separate browser profile for site storage; export its reading backup before switching origins.
 
-Sync is manual. It covers notes and bookmarks on built-in ideas. Concurrent changes to the same note require choosing which version to keep. Offline edits can be synced after reconnecting. The server stores private vaults in SQLite under the user's .mindstash directory, outside the checkout. Treat the pairing code as a secret. Use the document and reading backups for the rest of the library. Run `npm run test:sync` to exercise the two-profile flow using a disposable database.
+Sync is manual. It covers notes, bookmarks, collections and review dates for built-in ideas, plus streak days, completed book and series lessons, and feed dismissals. Concurrent changes to the same note require choosing which version to keep. Offline edits can be synced after reconnecting. The server stores private vaults in SQLite under the user's .mindstash directory, outside the checkout. Treat the pairing code as a secret. Use the document and reading backups for the rest of the library. Run `npm run test:sync` to exercise the two-profile flow using a disposable database.
 
 ## Build the laptop-independent reader
 
