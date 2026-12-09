@@ -15,7 +15,7 @@ async function run() {
     await page.goto("http://localhost:8766");
     await page.locator("#daily-reading a").first().waitFor();
     const catalog=await page.evaluate(()=>cards.map(card=>({id:card.key,source:card.source})));
-    assert.equal(new Set(catalog.map(c=>c.id)).size,50);
+    assert.equal(new Set(catalog.map(c=>c.id)).size,56);
     assert.ok(catalog.every(c=>c.source));
     // Repeated navigation must never count the same lesson twice.
     await page.locator('button[data-book="elements-of-computing-systems"]').click();
