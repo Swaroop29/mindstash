@@ -22,3 +22,7 @@ The installed Ollama qwen3:8b model ran a single worker with a 2,048-token conte
 With no model resident at the start, qwen3:8b took 16.81 seconds on an original article fixture, including 13.91 seconds to load. Warm book and PDF excerpt fixtures took 2.63 and 2.73 seconds. Each returned the correct numeric fact, an exact supporting passage, and null for an unknown revenue figure. These three short synthetic inputs exercise extraction and abstention. Long documents and file parsing require separate tests.
 
 Ollama reported a 5.7 GB loaded footprint at 2,048 tokens of context. During a separate warm summary request, three whole-host memory samples ranged from 14.66 to 14.76 GiB used. This includes other applications and can miss short peaks. Keep one manual generation worker for the first trials.
+
+### Longer source check · 2026-12-09
+
+Four sequential requests used the production localhost answer route, qwen3:8b and an original 4,094-character workshop ledger. A question about its last sentence returned the exact count in 26.53 seconds. An unsupported profit question returned null in 4.02 seconds. An evidence-backed idea took 5.34 seconds and a quiz with a verbatim answer took 8.49 seconds. Whole-host memory use sampled every 250 ms peaked at 15.71 GiB; this includes other applications. These are single-run measurements on this laptop.

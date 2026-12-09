@@ -10,6 +10,7 @@ const routes = new Map([
   ["/vendor/pdf.min.mjs", ["../node_modules/pdfjs-dist/build/pdf.min.mjs","text/javascript"]],
   ["/vendor/pdf.worker.min.mjs", ["../node_modules/pdfjs-dist/build/pdf.worker.min.mjs","text/javascript"]],
   ["/offline.js", ["./offline.js", "text/javascript"]],
+  ["/vendor/fsrs.js", ["../node_modules/ts-fsrs/dist/index.umd.js","text/javascript"]],
   ["/library.js", ["./library.js", "text/javascript"]],
   ["/", ["./index.html", "text/html; charset=utf-8"]],
   ["/mindstash-ui.html", ["./index.html", "text/html; charset=utf-8"]],

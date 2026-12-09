@@ -63,7 +63,7 @@ async function run() {
     await page.getByRole("button",{name:"Show takeaway"}).click();
     await page.getByRole("button",{name:"Remembered"}).click();
     await page.getByRole("button",{name:"Show takeaway"}).click();
-    await page.getByRole("button",{name:"Practice tomorrow"}).click();
+    await page.getByRole("button",{name:"Practice again"}).click();
     await page.getByText("You’re caught up for today.").waitFor();
     await page.reload();
     await tab("Review");

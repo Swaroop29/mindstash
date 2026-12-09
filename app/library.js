@@ -337,12 +337,16 @@ function renderDue() {
   const reveal = action("Show takeaway", () => {
     reveal.remove(); const answer = document.createElement("p"); answer.textContent = card.take; panel.append(answer);
     function rate(remembered) {
-      const previous = reviews.get(card.key)?.interval || 0;
-      const interval = remembered ? Math.min(60,Math.max(2,previous*2)) : 1;
-      const next = new Date(); next.setDate(next.getDate()+interval);
-      reviews.set(card.key,{due:dayKey(next),interval});writeList("reviews",[...reviews]);renderScreen();
+      if (!window.FSRS) { announce("Review scheduling is unavailable. Refresh and try again."); return; }
+      const now = new Date();
+      const previous = reviews.get(card.key)?.memory || FSRS.createEmptyCard(now);
+      const scheduler = FSRS.fsrs({enable_short_term:false,enable_fuzz:false});
+      const rating = remembered ? FSRS.Rating.Good : FSRS.Rating.Again;
+      const memory = scheduler.next(previous,now,rating).card;
+      reviews.set(card.key,{due:dayKey(memory.due),interval:memory.scheduled_days,memory});
+      writeList("reviews",[...reviews]); renderScreen();
     }
-    panel.append(action("Practice tomorrow", () => rate(false)),action("Remembered", () => rate(true)));
+    panel.append(action("Practice again", () => rate(false)),action("Remembered", () => rate(true)));
   });
   panel.append(reveal);
 }

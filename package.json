@@ -9,7 +9,8 @@
     "test": "npm run test:desktop && npm run test:accessibility"
   },
   "dependencies": {
-    "pdfjs-dist": "6.5.438"
+    "pdfjs-dist": "6.5.438",
+    "ts-fsrs": "5.4.2"
   },
   "devDependencies": {
     "axe-core": "4.14.1",
