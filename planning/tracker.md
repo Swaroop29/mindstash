@@ -75,3 +75,5 @@ The v2 reading backup includes completed book lessons, recent reading, personali
 ## Sync implementation slice
 
 Manual paired sync stores built-in idea bookmarks and notes in a private SQLite vault outside Git. The client compares local and remote values against its last successful baseline. Concurrent note changes require an explicit choice. SQLite revision checks reject stale writes; equal retries are idempotent. Deletes propagate to devices with a baseline. Edge tests covered two isolated profiles, offline changes and reconnect, a conflicting note, deletion, retry, and foreign-origin rejection. Complete library sync, device-local SQLite and physical-phone tests remain open.
+
+P7 static release packaging supports HTTPS hosting under a subdirectory. A temporary nested-path server and an isolated 390 px Edge profile exercised service worker setup, offline restart through index.html, book opening and saved idea persistence. The local release artifact does not itself deploy a public site.

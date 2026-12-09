@@ -1,3 +1,4 @@
+const hasLocalBackend = !document.documentElement.hasAttribute("data-static") && ["localhost","127.0.0.1"].includes(location.hostname);
 const notes = new Map(readList("notes", []).filter(pair => Array.isArray(pair) && pair.length === 2 && pair.every(value => typeof value === "string")));
 function readerExtras(card) {
   const quickRead = mountQuickRead(card);
@@ -103,7 +104,7 @@ function exportLibrary(format = "json") {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 if (window.isSecureContext && "serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/offline.js").catch(() => announce("Offline reading unavailable"));
+  navigator.serviceWorker.register("./offline.js").catch(() => announce("Offline reading unavailable"));
 }
 
 const groups = new Map(readList("collections", []).filter(pair => Array.isArray(pair) && typeof pair[0] === "string" && Array.isArray(pair[1])));
@@ -253,7 +254,7 @@ async function showDocument(doc) {
     const text = document.createElement("p");
     text.style.whiteSpace = "pre-wrap"; text.style.overflowWrap = "anywhere";
     text.textContent = await doc.file.text(); body.append(text);
-    if (!doc.linkOnly && ["localhost","127.0.0.1"].includes(location.hostname)) body.append(askAboutDocument(text, doc.name));
+    if (!doc.linkOnly && hasLocalBackend) body.append(askAboutDocument(text, doc.name));
   }
   dialog.append(body); document.body.append(dialog);
   dialog.addEventListener("close", () => { if (url) URL.revokeObjectURL(url); dialog.remove(); }, {once:true});
@@ -292,7 +293,7 @@ async function renderDocuments() {
     search.setAttribute("aria-label", search.placeholder);
     if (docs.some(doc => !doc.pdf || doc.pages?.length)) {
       section.append(librarySearch(docs));
-      if (["localhost","127.0.0.1"].includes(location.hostname)) section.append(dailyIdeas(docs));
+      if (hasLocalBackend) section.append(dailyIdeas(docs));
     }
     if (docs.length > 3) section.append(search);
     const rows = [];
@@ -462,11 +463,11 @@ function librarySearch(docs) {
           if (!addPassageCard(title,item.passage,item.name)) { announce("Could not save idea"); return; }
           renderScreen(); announce("Idea saved to Library");
         }));
-        if (["localhost","127.0.0.1"].includes(location.hostname)) details.append(askAboutDocument(passage,item.name));
+        if (hasLocalBackend) details.append(askAboutDocument(passage,item.name));
         results.append(details);
       }
       if (!results.childElementCount) results.textContent = "No matching passages.";
-      else if (["localhost","127.0.0.1"].includes(location.hostname)) {
+      else if (hasLocalBackend) {
         const response = document.createElement("p"); response.setAttribute("role","status");
         const ask = action("Answer from these sources", async () => {
           ask.disabled = true; response.textContent = "Checking the matching passages…";
@@ -567,8 +568,8 @@ function pasteArticle() {
   return details;
 }
 async function extractPdf(file) {
-  const pdfjs = await import("/vendor/pdf.min.mjs");
-  pdfjs.GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker.min.mjs";
+  const pdfjs = await import("./vendor/pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL("./vendor/pdf.worker.min.mjs",document.baseURI).href;
   const loading = pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false, useSystemFonts:false});
   loading.onPassword = () => loading.destroy();
   const pdf = await loading.promise;
@@ -1144,7 +1145,7 @@ function readingSyncControls() {
   const section=document.createElement("details"); section.className="reading-tools";
   const heading=document.createElement("summary"); heading.textContent="Sync notes and saved ideas"; section.append(heading);
   const status=document.createElement("p"); status.setAttribute("role","status");
-  if (!["localhost","127.0.0.1"].includes(location.hostname)) {
+  if (!hasLocalBackend) {
     status.textContent="Open MindStash through a private localhost connection to sync. Reading backups are available on this device.";
     section.append(status); return section;
   }

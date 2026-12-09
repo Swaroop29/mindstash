@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0e11">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/icons/mindstash-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/mindstash-192.png">
   <title>MindStash — Browse ideas</title>
   <style>
     :root {
@@ -478,9 +478,9 @@
     .book-grid {display:grid;grid-auto-flow:column;grid-auto-columns:min(70vw,245px);gap:18px;overflow-x:auto;padding:6px 5px 16px;scroll-snap-type:x proximity;}
     .book-entry {scroll-snap-align:start;display:flex;flex-direction:column;align-items:stretch;gap:7px;background:transparent;border:0;padding:0;text-align:left;color:var(--text);}
     .book-cover {position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:4/5;padding:18px 16px 20px 24px;border-radius:3px 12px 12px 3px;background:#472638;color:#ffe2ac;box-shadow:inset 5px 0 #0004,inset 7px 0 #fff2;}
-    [data-book="rich-dad-poor-dad"] {--cover-photo:url("/assets/rich-dad-poor-dad.webp");}
-    [data-book="atomic-habits"] {--cover-photo:url("/assets/atomic-habits.webp");}
-    [data-book="elements-of-computing-systems"] {--cover-photo:url("/assets/elements-of-computing-systems.webp");}
+    [data-book="rich-dad-poor-dad"] {--cover-photo:url("./assets/rich-dad-poor-dad.webp");}
+    [data-book="atomic-habits"] {--cover-photo:url("./assets/atomic-habits.webp");}
+    [data-book="elements-of-computing-systems"] {--cover-photo:url("./assets/elements-of-computing-systems.webp");}
     .book-cover::before {content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,#080b12a6,transparent 30%,#080b1288 62%,#080b12df),var(--cover-photo) center/cover;}
     .book-cover {color:#fff;}
     .book-entry .book-cover strong {margin-top:auto;margin-bottom:6px;}
@@ -551,8 +551,8 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <dialog class="reader book-dialog" id="book-reader" aria-labelledby="book-heading"></dialog>
   <dialog class="reader" id="reader" aria-labelledby="reader-title"></dialog>
-  <script defer src="/vendor/fsrs.js"></script>
-  <script defer src="/library.js"></script>
+  <script defer src="./vendor/fsrs.js"></script>
+  <script defer src="./library.js"></script>
   <script>
     "use strict";
     const cards = [
@@ -1240,7 +1240,8 @@
       if (tab==="You") { const page = screen.querySelector(".page"); page.querySelector(".stat-grid").before(streakPanel()); page.append(reminderSettings(), themeChoice(), backupControls(), readingSyncControls()); }
       if (tab==="Explore") {
         document.getElementById("search").value = query;
-        screen.querySelector(".page").append(suggestedTopics(),discoverPanel());
+        screen.querySelector(".page").append(suggestedTopics());
+        if (!document.documentElement.hasAttribute("data-static")) screen.querySelector(".page").append(discoverPanel());
         renderResults();
       }
       if (tab==="Review") renderDue();

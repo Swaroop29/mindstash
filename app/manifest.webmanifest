@@ -1,14 +1,14 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "MindStash Reading Library",
   "short_name": "MindStash",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0b0e11",
   "theme_color": "#0b0e11",
   "icons": [
-    {"src":"/icons/mindstash-192.png","sizes":"192x192","type":"image/png"},
-    {"src":"/icons/mindstash-512.png","sizes":"512x512","type":"image/png"}
+    {"src":"./icons/mindstash-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"./icons/mindstash-512.png","sizes":"512x512","type":"image/png"}
   ]
 }
