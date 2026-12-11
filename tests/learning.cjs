@@ -15,7 +15,10 @@ async function run() {
     await page.goto("http://localhost:8766");
     await page.locator("#daily-reading a").first().waitFor();
     const catalog=await page.evaluate(()=>cards.map(card=>({id:card.key,source:card.source})));
-    assert.equal(new Set(catalog.map(c=>c.id)).size,56);
+    assert.equal(new Set(catalog.map(c=>c.id)).size,59);
+    const coverKeys=await page.evaluate(()=>[...cards.map(c=>c.key),...books.flatMap(b=>b.lessons.map((_,i)=>b.id+"-lesson-"+i))]);
+    const coverHashes=await Promise.all(coverKeys.map(async key=>require("node:crypto").createHash("sha256").update(await fs.readFile("app/covers/"+key+".webp")).digest("hex")));
+    assert.equal(new Set(coverHashes).size,coverKeys.length,"Each published lesson needs its own artwork");
     assert.ok(catalog.every(c=>c.source));
     // Repeated navigation must never count the same lesson twice.
     await page.locator('button[data-book="elements-of-computing-systems"]').click();

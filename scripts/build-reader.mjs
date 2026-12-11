@@ -17,6 +17,8 @@ files["vendor/sqlite/PACKAGE.json"]="node_modules/@sqlite.org/sqlite-wasm/packag
 files["vendor/sqlite/LICENSE"]="node_modules/pdfjs-dist/LICENSE";
 for (const size of [192,512]) files["icons/mindstash-"+size+".png"]="app/icons/mindstash-"+size+".png";
 for (const name of ["idea-covers","featured-steps","rich-dad-poor-dad","atomic-habits","elements-of-computing-systems"]) files["assets/"+name+".webp"]="app/"+name+".webp";
+files["covers/index.json"]="app/covers/index.json";
+for (const key of JSON.parse(await readFile(resolve(root,"app/covers/index.json"),"utf8"))) files["covers/"+key+".webp"]="app/covers/"+key+".webp";
 for (const [target,source] of Object.entries(files)) {
   const dest=resolve(output,target); await mkdir(dirname(dest),{recursive:true});
   await copyFile(resolve(root,source),dest);

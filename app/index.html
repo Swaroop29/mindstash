@@ -241,6 +241,7 @@
       background: #26343a url("assets/idea-covers.webp") var(--poster-x) var(--poster-y) / 600% 200% no-repeat;
       transition: filter .22s ease, transform .35s ease;
     }
+    .poster-art.lesson-image {width:100%;height:100%;object-fit:cover;background:#26343a;}
     .poster:hover .poster-art, .poster:focus-visible .poster-art { transform: scale(1.04); filter: saturate(1.18); }
     [data-art="0"] { --poster-x: 5%; --poster-y: 0%; --wide-x: 0%; --wide-y: 16.67%; }
     [data-art="1"] { --poster-x: 35%; --poster-y: 0%; --wide-x: 33.33%; --wide-y: 16.67%; }
@@ -566,6 +567,47 @@
       {key:"questions",source:"Sample book · MindStash Handbook",topic:"Learning",title:"Ask the second question",body:"A first answer can be useful, but the next question often reveals the deeper pattern.",take:"After an answer, ask what would change your mind.",art:6},
       {key:"margin",source:"Sample article · MindStash Field Notes",topic:"Technology",title:"Build a margin of safety",body:"Plans become sturdier when they leave capacity for delays, errors, and unexpected demand.",take:"Add one small buffer to a plan you rely on.",art:7}
     ];
+    cards.push(...[
+  {
+    "key": "access-color",
+    "series": "Design for more people",
+    "title": "When red and green look alike",
+    "topic": "Technology",
+    "scene": "A station board puts a green dot beside running trains and a red dot beside cancellations. In a photo sent to a friend, both dots look grey. The friend can read the departure times perfectly but cannot tell which train to take.",
+    "body": "When color carries the whole message, losing that color means losing the information. A second cue can preserve the distinction in bright sunlight, in grayscale, or for someone who perceives the colors differently.",
+    "take": "How would you redesign the two statuses without making the board harder to scan?",
+    "response": "Keep the colors and add short labels such as Running and Cancelled. Cover the dots and check whether a passenger can still choose a train.",
+    "art": 0,
+    "source": "MindStash Originals · W3C WAI design guidance",
+    "sourceUrl": "https://www.w3.org/WAI/tips/designing/"
+  },
+  {
+    "key": "access-focus",
+    "series": "Design for more people",
+    "title": "Find your place without a mouse",
+    "topic": "Technology",
+    "scene": "Mina uses Tab to move through three ticket options. A faint outline disappears against the blue background. She presses Enter hoping to buy a single ticket, but opens the season pass instead.",
+    "body": "Keyboard focus identifies the control that will receive the next action. A visible focus indicator lets a reader predict what Enter will do before pressing it.",
+    "take": "Try reaching the third option using only the keyboard. What should you be able to see?",
+    "response": "At every stop, one control should be visibly in focus. Check the outline against both the control and the surrounding background, including in dark mode.",
+    "art": 1,
+    "source": "MindStash Originals · W3C WAI design guidance",
+    "sourceUrl": "https://www.w3.org/WAI/tips/designing/"
+  },
+  {
+    "key": "access-links",
+    "series": "Design for more people",
+    "title": "Give the link a destination",
+    "topic": "Technology",
+    "scene": "Two buttons beneath a museum listing both say More. One opens directions and the other opens the ticket office. Someone scanning the links has to open each one to discover the difference.",
+    "body": "A meaningful link label tells a reader where a choice leads. This matters especially when someone encounters links on their own, outside the paragraph that originally explained them.",
+    "take": "What would you call the two links if each had to stand alone?",
+    "response": "Try Directions to the museum and Buy museum tickets. Read the labels without the listing and check whether the intended action is still clear.",
+    "art": 2,
+    "source": "MindStash Originals · W3C WAI design guidance",
+    "sourceUrl": "https://www.w3.org/WAI/tips/designing/"
+  }
+]);
     cards.push(...[
   {
     "key": "choice-guide-1",
@@ -1208,7 +1250,13 @@
       return '<svg viewBox="0 0 24 24" aria-hidden="true">'+paths[name]+'</svg>';
     }
     function artwork(card) {
-      return '<span class="poster-art" data-art="'+card.art+'" aria-hidden="true"></span>';
+      if (card.key.startsWith("personal-")) {
+        let seed=2166136261;
+        for(const char of card.key) seed=Math.imul(seed^char.charCodeAt(0),16777619)>>>0;
+        const hue=seed%360, angle=seed%181, x=15+(seed>>>8)%70, y=15+(seed>>>16)%70;
+        return '<span class="poster-art private-cover" aria-hidden="true" style="background:radial-gradient(ellipse at '+x+'% '+y+'%,hsl('+hue+' 72% 62%),transparent 48%),linear-gradient('+angle+'deg,hsl('+((hue+75)%360)+' 48% 22%),hsl('+((hue+210)%360)+' 58% 38%))"></span>';
+      }
+      return '<img class="poster-art lesson-image" src="./covers/'+encodeURIComponent(card.key)+'.webp" alt="" loading="lazy" decoding="async">';
     }
     function heroArtwork() {
       return '<div class="hero-art" aria-hidden="true"></div>';
@@ -1360,7 +1408,7 @@
     }
     function renderReader() {
       const card = cards[readerId], sequence = readerSequence(), position = sequence.findIndex(function(item){ return cards.indexOf(item)===readerId; });
-      reader.innerHTML = '<button class="reader-close" type="button" data-close aria-label="Close reading view">×</button><div class="reader-visual">'+artwork(card)+'</div><div class="reader-body"><span class="reader-topic">'+html(card.topic)+' · 1 min read</span><h2 id="reader-title">'+html(card.title)+'</h2><p class="reader-copy">'+html(card.body)+'</p><div class="reader-take"><strong>Put it into practice</strong><p>'+html(card.take)+'</p></div><p class="reader-meta">'+html(card.source)+' · '+(position+1)+' of '+sequence.length+'</p><div class="reader-actions"><button class="button" type="button" data-save="'+readerId+'" aria-pressed="'+saved.has(readerId)+'">'+icon(saved.has(readerId)?"check":"plus")+(saved.has(readerId)?" Saved":" Save idea")+'</button><button class="button" type="button" data-reader-step="-1">'+icon("left")+' Previous</button><button class="button primary" type="button" data-reader-step="1">Next idea '+icon("right")+'</button></div></div>';
+      reader.innerHTML = '<button class="reader-close" type="button" data-close aria-label="Close reading view">×</button><div class="reader-visual">'+artwork(card)+'</div><div class="reader-body"><span class="reader-topic">'+html(card.topic)+' · 1 min read</span><h2 id="reader-title">'+html(card.title)+'</h2><p class="reader-copy">'+html(card.body)+'</p><div class="reader-take"><strong>Put it into practice</strong><p>'+html(card.take)+'</p></div><p class="reader-meta">'+(card.sourceUrl ? '<a href="'+html(card.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+html(card.source)+'</a>' : html(card.source))+' · '+(position+1)+' of '+sequence.length+'</p><div class="reader-actions"><button class="button" type="button" data-save="'+readerId+'" aria-pressed="'+saved.has(readerId)+'">'+icon(saved.has(readerId)?"check":"plus")+(saved.has(readerId)?" Saved":" Save idea")+'</button><button class="button" type="button" data-reader-step="-1">'+icon("left")+' Previous</button><button class="button primary" type="button" data-reader-step="1">Next idea '+icon("right")+'</button></div></div>';
       window.speechSynthesis?.cancel();
       readerExtras(card);
     }

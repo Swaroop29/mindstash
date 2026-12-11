@@ -1184,6 +1184,8 @@ const practiceExamples = {
 function showBookPage(dialog, book, index, step = 0) {
   if (dialog.open) window.speechSynthesis?.cancel();
   dialog.onclose = () => window.speechSynthesis?.cancel();
+  if (book.lessons[index]) dialog.style.setProperty("--cover-photo",'url("./covers/'+book.id+'-lesson-'+index+'.webp")');
+  else dialog.style.removeProperty("--cover-photo");
   const bookProgressKey = book.id+"-lessons";
   const done = readList(bookProgressKey, []);
   const lesson = book.lessons[index];

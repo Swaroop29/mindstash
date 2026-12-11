@@ -28,6 +28,8 @@ routes.set("/device-db.mjs",["./device-db.mjs","text/javascript"]);
 for (const name of ["index.mjs","sqlite3.wasm","sqlite3-opfs-async-proxy.js"]) {
   routes.set("/vendor/sqlite/"+name,["../node_modules/@sqlite.org/sqlite-wasm/dist/"+name,name.endsWith(".wasm")?"application/wasm":"text/javascript"]);
 }
+routes.set("/covers/index.json",["./covers/index.json","application/json"]);
+for (const key of JSON.parse(await readFile(new URL("./covers/index.json",import.meta.url),"utf8"))) routes.set("/covers/"+key+".webp",["./covers/"+key+".webp","image/webp"]);
 const port = Number(process.env.PORT || 8766);
 http.createServer(async (req, res) => {
   if (req.url === "/api/sync" || req.url === "/api/sync/blob") { try { await syncReading(req,res,port); } catch { res.destroy(); } return; }
