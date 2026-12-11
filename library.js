@@ -1204,7 +1204,7 @@ function showBookPage(dialog, book, index, step = 0) {
     const action = next < 0 ? "Read again" : done.length ? "Continue reading" : "Start reading";
     const chapters = book.lessons.map(([name],i) => {
       const status = done.includes(i) ? '<span aria-label="Completed">✓</span>' : '<span aria-hidden="true">›</span>';
-      return '<li><button class="book-chapter" data-lesson="'+i+'"><span>'+String(i+1).padStart(2,"0")+'</span>'+html(name)+status+'</button></li>';
+      return '<li><button class="book-chapter" data-lesson="'+i+'"><span>'+String(i+1).padStart(2,"0")+'</span><img src="./covers/'+book.id+'-lesson-'+i+'.webp" width="64" height="48" alt="">'+html(name)+status+'</button></li>';
     }).join("");
     body = '<p>'+html(book.intro)+'</p><button class="button primary" data-lesson="'+Math.max(0,next)+'">'+action+'</button><ol aria-label="Lessons">'+chapters+'</ol><a href="'+html(book.source)+'" target="_blank" rel="noopener">About this book</a>';
   }
