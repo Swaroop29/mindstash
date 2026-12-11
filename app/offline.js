@@ -1,5 +1,5 @@
 const prefix = "mindstash-reader-"+self.registration.scope+"-";
-const CACHE = prefix+"v11";
+const CACHE = prefix+"v12";
 const files = ["./", "./device-db.mjs", "./vendor/sqlite/index.mjs", "./vendor/sqlite/sqlite3.wasm", "./vendor/sqlite/sqlite3-opfs-async-proxy.js", "./manifest.webmanifest", "./icons/mindstash-192.png", "./icons/mindstash-512.png", "./library.js", "./vendor/fsrs.js", "./vendor/pdf.min.mjs", "./vendor/pdf.worker.min.mjs", "./assets/featured-steps.webp", "./assets/idea-covers.webp", "./assets/rich-dad-poor-dad.webp", "./assets/atomic-habits.webp", "./assets/elements-of-computing-systems.webp"].map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(async cache => {
