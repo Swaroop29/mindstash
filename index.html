@@ -1271,6 +1271,73 @@
     "art": 3
   }
 ]);
+    cards.push(...[
+  {
+    "key": "chart-baseline",
+    "title": "Where does the bar begin?",
+    "series": "Read a chart twice",
+    "topic": "Learning",
+    "scene": "A cafe sells 48 sandwiches on Friday and 52 on Saturday. Its manager draws bars starting at 46. Suddenly Saturday looks three times as busy.",
+    "body": "The eye compares the visible lengths. Above a baseline of 46 those lengths are two and six, even though the till recorded only four extra sales.",
+    "take": "How would you draw the two days for someone planning lunch supplies?",
+    "response": "Start both bars at zero and label them 48 and 52. The cook can see both the scale of a normal day and the four extra sandwiches.",
+    "art": 0,
+    "source": "MindStash Originals · UK Government Analysis Function",
+    "sourceUrl": "https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-charts/"
+  },
+  {
+    "key": "chart-share",
+    "title": "A bigger slice of a smaller pie",
+    "series": "Read a chart twice",
+    "topic": "Learning",
+    "scene": "On Monday a stall makes 20 pies and sells ten by noon. On Tuesday it makes eight and sells six. A dashboard celebrates the jump from 50% to 75%.",
+    "body": "A share answers a question about a whole. When the size of that whole changes, the share can rise while the number of items sold falls.",
+    "take": "Which day should the baker copy if the aim is to sell more pies by noon?",
+    "response": "Monday sold ten against Tuesday's six. Tuesday cleared a larger fraction of its stock. Keep both the count and the batch size beside each percentage.",
+    "art": 1,
+    "source": "MindStash Originals · UK Government Analysis Function",
+    "sourceUrl": "https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-charts/"
+  },
+  {
+    "key": "chart-gap",
+    "title": "What happened in the gap?",
+    "series": "Read a chart twice",
+    "topic": "Learning",
+    "scene": "A station logs 12 bike hires on Monday and 24 on Wednesday. Tuesday's counter lost power. A line connecting the two dots passes neatly through 18.",
+    "body": "A straight segment can make an unobserved day look measured. Eighteen is one possible Tuesday among many. Zero would also be a claim about a day nobody counted.",
+    "take": "How could the station show what it actually knows?",
+    "response": "Plot Monday and Wednesday, break the line at Tuesday and label the outage. If a planner needs an estimate, label it separately and explain how it was calculated.",
+    "art": 2,
+    "source": "MindStash Originals · UK Government Analysis Function",
+    "sourceUrl": "https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-charts/"
+  },
+  {
+    "key": "chart-rank",
+    "title": "Which queue needs help first?",
+    "series": "Read a chart twice",
+    "topic": "Learning",
+    "scene": "Three library desks report queues of seven, twelve and four people. A volunteer has ten seconds to decide where to stand.",
+    "body": "For a ranking, aligning bars against one edge lets the reader compare their ends. Sorting the desks by queue length makes the largest easy to find even when the names are unfamiliar.",
+    "take": "What should go beside the longest bar?",
+    "response": "Put the desk name and its count of twelve directly beside it. The volunteer can walk to the right place without matching a color to a distant legend.",
+    "art": 3,
+    "source": "MindStash Originals · UK Government Analysis Function",
+    "sourceUrl": "https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-charts/"
+  },
+  {
+    "key": "chart-trend",
+    "title": "One busy day or a rising trend?",
+    "series": "Read a chart twice",
+    "topic": "Learning",
+    "scene": "A pool counts 40 swimmers on Monday and 60 on Friday. A poster says attendance climbed all week. The missing daily totals turn out to be 80, 35 and 70.",
+    "body": "The first and last days tell you the net change. Keeping each observation in time order reveals the path between them, which matters if you need to staff the pool.",
+    "take": "What headline survives all five observations?",
+    "response": "Friday had twenty more swimmers than Monday, and Tuesday was busiest. A line through all five daily counts shows why steady growth would be a misleading description.",
+    "art": 4,
+    "source": "MindStash Originals · UK Government Analysis Function",
+    "sourceUrl": "https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-charts/"
+  }
+]);
     const tabNames = ["Today","Explore","Library","Review","You"];
     const topicNames = ["Technology","Learning","Psychology","Science","Creativity"];
     function readList(name, fallback) {
