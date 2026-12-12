@@ -74,5 +74,10 @@
   "name-cue",
   "url-host",
   "url-path-query",
-  "url-fragment"
+  "url-fragment",
+  "chart-baseline",
+  "chart-share",
+  "chart-gap",
+  "chart-rank",
+  "chart-trend"
 ]
