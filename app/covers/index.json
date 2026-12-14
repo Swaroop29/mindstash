@@ -79,5 +79,10 @@
   "chart-share",
   "chart-gap",
   "chart-rank",
-  "chart-trend"
+  "chart-trend",
+  "crowd-vote",
+  "crowd-stage",
+  "crowd-rope",
+  "crowd-route",
+  "crowd-apples"
 ]
